@@ -124,7 +124,6 @@ export function SplitFeature({
         className={`min-h-[300px] sm:min-h-[400px] lg:h-full lg:min-h-[480px] ${
           reverse ? "rounded-t-[24px] lg:order-1 lg:rounded-r-[32px] lg:rounded-tl-none" : "rounded-t-[24px] lg:rounded-l-[32px] lg:rounded-tr-none"
         }`}
-        sizes="(max-width: 1024px) 100vw, 760px"
       />
     </article>
   );
@@ -252,7 +251,6 @@ export function PageHero({
               tone={tone}
               priority
               className="aspect-[16/12] rounded-[26px] sm:rounded-[34px]"
-              sizes="(max-width: 1024px) 100vw, 760px"
             />
           </div>
         </div>

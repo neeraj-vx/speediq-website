@@ -17,6 +17,10 @@ export interface Shot {
   alt: string;
   /** Short caption used by the placeholder. */
   label?: string;
+  /** How far the screenshot is enlarged inside its window (width multiple). Default 1.6. */
+  zoom?: number;
+  /** Point of the screenshot (0..1 of its own size) shown at the window's top-left. Default skips the app sidebar. */
+  start?: { x: number; y: number };
 }
 
 function exists(src: string): boolean {
@@ -33,7 +37,7 @@ export function ProductShot({
   side = "right",
   priority = false,
   className = "",
-  sizes = "(max-width: 1024px) 100vw, 1100px",
+  sizes,
 }: {
   shot: Shot;
   tone?: Tone;
@@ -43,7 +47,7 @@ export function ProductShot({
   sizes?: string;
 }) {
   if (exists(shot.src)) {
-    return <ShotPanel shot={shot} tone={tone} side={side} cover priority={priority} sizes={sizes} className={className} />;
+    return <ShotPanel shot={shot} tone={tone} side={side} zoom={shot.zoom ?? 1.6} start={shot.start ?? { x: 0.03, y: 0.045 }} priority={priority} sizes={sizes} className={className} />;
   }
   return (
     <PanelFrame tone={tone} side={side} className={className}>

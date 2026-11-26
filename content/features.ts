@@ -39,7 +39,7 @@ export interface FeatureContent {
   faq: { q: string; a: string }[];
 }
 
-const shot = (file: string, alt: string, label: string): Shot => ({ src: `/product/${file}`, alt, label });
+const shot = (file: string, alt: string, label: string, crop: Pick<Shot, "zoom" | "start"> = {}): Shot => ({ src: `/product/${file}`, alt, label, ...crop });
 
 export const FEATURES: FeatureContent[] = [
   /* ------------------------------------------------------------------ */
@@ -113,7 +113,7 @@ export const FEATURES: FeatureContent[] = [
     metaDescription:
       "Official WhatsApp Business API in SpeedIQ: embedded signup, approved templates, broadcasts, rich media, calling, an AI agent and the shared inbox.",
     heroBullets: ["Official Business Platform with embedded signup", "Templates created, submitted and tracked in-app", "WhatsApp calling and an AI agent on your business number"],
-    heroShot: shot("whatsapp-templates.png", "WhatsApp templates with their approval status", "WhatsApp templates"),
+    heroShot: shot("whatsapp-templates.png", "WhatsApp templates with approved, pending and rejected statuses", "WhatsApp templates"),
     capabilitiesTitle: "Everything the API offers,",
     capabilitiesAccent: "wrapped in tools your team can use.",
     capabilitiesLede: "From the first template to the thousandth broadcast, with the rules of the platform respected for you.",
@@ -144,7 +144,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Billing",
         title: "No SpeedIQ credits for WhatsApp",
         body: "SpeedIQ does not deduct credits for WhatsApp sends. Meta's conversation charges stay on your connected Meta account, and the 24-hour window and template rules apply as usual.",
-        shot: shot("whatsapp-settings.png", "WhatsApp account settings with the connected number", "WhatsApp settings"),
+        shot: shot("billing.png", "Billing showing separate credit buckets and the note that WhatsApp and social messages use no credits", "Billing"),
       },
     ],
     related: ["inbox", "automations", "voice", "social"],
@@ -170,7 +170,7 @@ export const FEATURES: FeatureContent[] = [
     metaDescription:
       "Capture Facebook and Instagram lead forms, comments and DMs, plus Google Ads lead forms, into one CRM and inbox, with AI replies and automatic routing.",
     heroBullets: ["Lead ads sync the moment someone submits", "Comments become leads, filtered by keyword", "Instagram and Facebook DMs in the shared inbox"],
-    heroShot: shot("social-leads.png", "Lead capture sources with connected Facebook, Instagram and Google Ads accounts", "Lead capture"),
+    heroShot: shot("social-leads.png", "The Lead Capture page with web forms, API and webhooks, and the Facebook, Instagram and Google Ads integrations", "Lead capture"),
     capabilitiesTitle: "Turn every social touch",
     capabilitiesAccent: "into a lead.",
     capabilitiesLede: "Ad forms, comments and DMs from connected platforms, captured, answered and organised without leaving SpeedIQ.",
@@ -187,7 +187,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Lead ads",
         title: "Ad-form leads, the moment they submit",
         body: "Connect Facebook and Instagram, plus Google Ads for its lead forms. New submissions land in the CRM with their source, where pipeline, stage, routing and assignment rules take over.",
-        shot: shot("leads.png", "The leads list filtered by social sources", "Leads"),
+        shot: shot("leads.png", "The leads list with stage, owner, source and value for every lead", "Leads"),
       },
       {
         eyebrow: "DMs & comments",
@@ -218,7 +218,7 @@ export const FEATURES: FeatureContent[] = [
     metaDescription:
       "Email in SpeedIQ: a rich editor, templates, segments, automated flows, inbound replies in the shared inbox, custom sending domain and delivery reporting.",
     heroBullets: ["Rich editor with templates, variables and attachments", "Custom sending domain with SPF/DKIM", "Inbound replies land in the shared inbox"],
-    heroShot: shot("email-campaign.png", "An email campaign being composed in the editor", "Email campaign"),
+    heroShot: shot("email-campaign.png", "An email campaign's results: delivered, opened, clicked and bounced", "Email campaign"),
     capabilitiesTitle: "Everything a sender needs,",
     capabilitiesAccent: "none of the tab-switching.",
     capabilitiesLede: "From the first draft to the deliverability report, email sits right next to your other channels.",
@@ -235,7 +235,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Campaigns",
         title: "Broadcast to the right segment",
         body: "Build a campaign, choose an audience and schedule the send. Personalisation fields and saved templates keep every email on-brand and relevant.",
-        shot: shot("campaigns.png", "The campaigns list with an email campaign's delivery stats", "Campaigns"),
+        shot: shot("email-campaigns.png", "The email campaigns list with recipients, sent and failed counts", "Email campaigns"),
       },
       {
         eyebrow: "Automation",
@@ -284,7 +284,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Broadcasts",
         title: "Reach everyone, instantly",
         body: "Send a one-off broadcast or schedule a campaign to an audience. Recipient delivery states and failures are recorded as the send progresses, and templates keep the copy consistent.",
-        shot: shot("campaigns.png", "Campaign list with SMS delivery stats", "Campaigns"),
+        shot: shot("sms-campaigns.png", "The SMS campaigns list with recipients, sent and failed counts", "SMS campaigns"),
       },
       {
         eyebrow: "Replies",
@@ -315,7 +315,7 @@ export const FEATURES: FeatureContent[] = [
     metaDescription:
       "Voice in SpeedIQ: in-app dialer with local numbers, WhatsApp calling, automatic call logging, optional recordings and an AI voice agent, all on the contact timeline.",
     heroBullets: ["Click-to-call from any lead or conversation", "Calls logged with duration, direction and outcome", "AI voice agent for inbound calls, with recordings when enabled"],
-    heroShot: shot("calls.png", "The calls log with durations and outcomes", "Calls"),
+    heroShot: shot("calls.png", "The call history with phone and WhatsApp calls, durations and outcomes", "Calls"),
     capabilitiesTitle: "Calling that doesn't",
     capabilitiesAccent: "leave the conversation.",
     capabilitiesLede: "Calls sit on the same timeline as every chat, so the whole history stays in one place.",
@@ -382,7 +382,7 @@ export const FEATURES: FeatureContent[] = [
         title: "A form that talks back",
         body: "Switch a form to AI chat and visitors get a conversation instead of fields. The assistant uses your personality and knowledge base, offers options only when the visitor needs to choose, books an available slot, and submits the lead even if the visitor leaves part-way through.",
         bullets: ["Streams replies and remembers the visitor's name", "Offers your real booking slots inline, or 'no appointment, just send'", "Partial conversations still create a lead"],
-        shot: shot("form-public.png", "A published AI chat form on a branded page", "AI chat form"),
+        shot: shot("form-public.png", "A published AI chat form on a branded page", "AI chat form", { zoom: 1.7, start: { x: 0.2, y: 0.28 } }),
       },
       {
         eyebrow: "Publishing",
@@ -414,7 +414,7 @@ export const FEATURES: FeatureContent[] = [
     metaDescription:
       "Branded booking pages with real availability, timezone handling, custom questions, reminders, self-serve reschedule, calendar invites, and bookings that become CRM leads.",
     heroBullets: ["Weekly hours plus date overrides", "Invitees see slots in their own timezone", "Confirmation, ICS invite and reminders sent automatically"],
-    heroShot: shot("booking-page.png", "A public booking page with available time slots", "Booking page"),
+    heroShot: shot("booking-page.png", "A public booking page with available time slots", "Booking page", { zoom: 1.45, start: { x: 0.13, y: 0.04 } }),
     capabilitiesTitle: "Everything you need to",
     capabilitiesAccent: "fill your calendar.",
     capabilitiesLede: "A booking experience customers finish, wired into the same CRM, automations and reminders as the rest of SpeedIQ.",
@@ -438,7 +438,7 @@ export const FEATURES: FeatureContent[] = [
         title: "Show-ups,",
         accent: "not no-shows.",
         body: "SpeedIQ emails a confirmation with a calendar invite, then reminders before the meeting. Need to move it? Invitees reschedule or cancel themselves, and your pipeline stays in sync.",
-        shot: shot("booking-page.png", "Booking confirmation with reschedule options", "Booking page"),
+        shot: shot("booking-page.png", "A public booking page showing the calendar and open time slots", "Booking page", { zoom: 1.45, start: { x: 0.13, y: 0.04 } }),
       },
     ],
     related: ["forms", "inbox", "crm", "automations"],
@@ -542,7 +542,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Operations",
         title: "Records for the work after the deal",
         body: "Operations records keep service jobs, orders or cases attached to the contact, with printable documents, so the team that fulfils the work sees the same history as the team that sold it.",
-        shot: shot("operations.png", "Operations records linked to contacts", "Operations"),
+        shot: shot("operations.png", "Operations records: service jobs linked to contacts with status and address", "Operations"),
       },
     ],
     related: ["inbox", "automations", "analytics", "forms"],
