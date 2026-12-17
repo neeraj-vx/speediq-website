@@ -1,11 +1,11 @@
-import { CTA, FAQ, FeatureGrid, PageHero, type GridItem } from "@/components/site/blocks";
+import { FAQ, FeatureGrid, PageHero, type GridItem } from "@/components/site/blocks";
 import { Section, SectionHeader } from "@/components/site/primitives";
 import { FEATURES, FEATURE_GROUPS } from "@/content/features";
 import { pageMeta } from "@/lib/landing/seo";
 
 export const metadata = pageMeta(
-  "Features",
-  "Everything in SpeedIQ: a unified inbox with live chat and an AI assistant, WhatsApp, Instagram, Facebook, email, SMS and voice, plus CRM, forms, booking, prospecting, workflows and reporting.",
+  "Features: inbox, CRM, campaigns & AI",
+  "Every SpeedIQ feature: unified inbox, live chat, AI assistant, WhatsApp, Instagram, Facebook, email, SMS, voice, campaigns, CRM, forms, booking, workflows and reports.",
   "/features",
 );
 
@@ -19,6 +19,7 @@ const ICONS: Record<string, GridItem["icon"]> = {
   forms: "form",
   booking: "calendar",
   prospecting: "map",
+  campaigns: "megaphone",
   crm: "pipeline",
   automations: "bolt",
   analytics: "chart",
@@ -26,7 +27,7 @@ const ICONS: Record<string, GridItem["icon"]> = {
 };
 
 const alsoIncluded: GridItem[] = [
-  { icon: "megaphone", title: "Campaigns", body: "Broadcast to an audience on WhatsApp, email or SMS, schedule the send and track every recipient." },
+  { icon: "history", title: "Sequences", body: "Timed follow-ups across WhatsApp, email and SMS that stop as soon as the person replies." },
   { icon: "file", title: "Templates", body: "Reusable, on-brand messages per channel, including approved WhatsApp templates, shared with the team." },
   { icon: "users", title: "Audiences", body: "Group contacts by attributes, tags and behaviour, then target the right people on the right channel." },
   { icon: "check", title: "Tasks", body: "Follow-ups with due dates on any lead, assigned to a person, visible on the record and in one list." },
@@ -63,6 +64,7 @@ export default function FeaturesPage() {
             cols={3}
             items={FEATURES.filter((f) => f.group === group.label).map((f) => ({
               icon: ICONS[f.slug] ?? "layers",
+              channels: f.channels,
               title: f.name,
               body: f.metaDescription,
               href: `/features/${f.slug}`,
@@ -77,7 +79,6 @@ export default function FeaturesPage() {
       </Section>
 
       <FAQ items={faq} title="Feature questions, answered." />
-      <CTA />
     </main>
   );
 }

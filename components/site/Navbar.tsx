@@ -7,9 +7,10 @@ import { usePathname } from "next/navigation";
 import { FeaturesMenu, ResourcesMenu } from "@/components/landing/MegaMenu";
 import { featureGroups, resourceItems } from "@/components/landing/nav-data";
 import { LOGIN_URL, SIGN_UP_URL } from "@/lib/landing/links";
+import { HOME_HERO_STYLE } from "@/lib/landing/site";
 
 import { Icon, LogoMark } from "./icons";
-import { CircleLink } from "./pills";
+import { PillButton } from "./pills";
 import { Container } from "./primitives";
 
 /* Site-wide sticky header. Desktop: logo, Product, two hover mega menus
@@ -24,12 +25,29 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<MenuId | null>(null);
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
+  // The panel stays mounted so it can fade out; this keeps showing the last menu while it does.
+  const [shownMenu, setShownMenu] = useState<MenuId>("features");
   const [scrolled, setScrolled] = useState(false);
+  // The highlight pill that glides to whichever top-level link the pointer is on.
+  const navRef = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const [pillOn, setPillOn] = useState(false);
+  const track = (el: HTMLElement) => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const n = nav.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    setPill({ left: r.left - n.left, width: r.width });
+    setPillOn(true);
+  };
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isActive = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
   const featuresActive = isActive("/features");
   const resourcesActive = ["/use-cases", "/compare", "/why-us", "/about"].some(isActive);
+  // With the sky hero the header floats over the blue: white type until the
+  // page scrolls, then it becomes the usual white bar. (See HOME_HERO_STYLE.)
+  const overHero = HOME_HERO_STYLE === "sky" && pathname === "/" && !scrolled;
 
   const cancelClose = () => {
     if (closeTimer.current) {
@@ -39,6 +57,7 @@ export default function Navbar() {
   };
   const openNow = (id: MenuId) => {
     cancelClose();
+    setShownMenu(id);
     setOpenMenu(id);
   };
   const scheduleClose = () => {
@@ -84,35 +103,47 @@ export default function Navbar() {
   }, [pathname]);
 
   const link = (active: boolean) =>
-    `inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-[14.5px] font-medium transition-colors ${
-      active ? "bg-mist text-ink" : "text-ink/80 hover:bg-mist-2 hover:text-ink"
+    `relative z-10 inline-flex h-9 items-center gap-1 rounded-lg px-3 text-[14.5px] font-medium transition-colors ${
+      overHero ? (active ? "text-white" : "text-white/80 hover:text-white") : active ? "text-ink" : "text-body hover:text-ink"
     }`;
 
   return (
     <>
       <header
         className={`sticky top-0 z-50 border-b transition-colors ${
-          scrolled ? "border-mist-line bg-paper/85 backdrop-blur-md" : "border-transparent bg-paper/0"
+          scrolled ? "border-mist-line bg-white/90 backdrop-blur-md" : overHero ? "border-transparent bg-transparent" : "border-mist-line bg-transparent"
         }`}
       >
         <Container>
           <div className="relative flex h-16 items-center justify-between">
-            <a href="/" className="inline-flex items-center gap-2.5 text-ink">
+            <a href="/" className={`inline-flex items-center gap-2.5 transition-colors ${overHero ? "text-white" : "text-ink"}`}>
               <LogoMark className="h-6 w-auto" />
               <span className="font-display text-[19px] font-semibold tracking-tight">SpeedIQ</span>
             </a>
 
-            <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 md:flex" aria-label="Main">
-              <a href="/product" onMouseEnter={closeNow} className={link(isActive("/product"))}>
+            <nav
+              ref={navRef}
+              onMouseLeave={() => setPillOn(false)}
+              className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-0.5 lg:flex"
+              aria-label="Main"
+            >
+              <span
+                aria-hidden
+                className={`pointer-events-none absolute top-1/2 h-9 -translate-y-1/2 rounded-lg transition-[left,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                  overHero ? "bg-white/15" : "bg-mist"
+                } ${pillOn ? "opacity-100" : "opacity-0"}`}
+                style={{ left: pill.left, width: pill.width }}
+              />
+              <a href="/product" onMouseEnter={(e) => { closeNow(); track(e.currentTarget); }} className={link(isActive("/product"))}>
                 Product
               </a>
               <button
                 type="button"
                 aria-haspopup="true"
                 aria-expanded={openMenu === "features"}
-                onMouseEnter={() => openNow("features")}
+                onMouseEnter={(e) => { openNow("features"); track(e.currentTarget); }}
                 onMouseLeave={scheduleClose}
-                onClick={() => setOpenMenu((v) => (v === "features" ? null : "features"))}
+                onClick={() => { setShownMenu("features"); setOpenMenu((v) => (v === "features" ? null : "features")); }}
                 className={link(featuresActive || openMenu === "features")}
               >
                 Features
@@ -122,68 +153,81 @@ export default function Navbar() {
                 type="button"
                 aria-haspopup="true"
                 aria-expanded={openMenu === "resources"}
-                onMouseEnter={() => openNow("resources")}
+                onMouseEnter={(e) => { openNow("resources"); track(e.currentTarget); }}
                 onMouseLeave={scheduleClose}
-                onClick={() => setOpenMenu((v) => (v === "resources" ? null : "resources"))}
+                onClick={() => { setShownMenu("resources"); setOpenMenu((v) => (v === "resources" ? null : "resources")); }}
                 className={link(resourcesActive || openMenu === "resources")}
               >
                 Resources
                 <Chevron open={openMenu === "resources"} />
               </button>
-              <a href="/pricing" onMouseEnter={closeNow} className={link(isActive("/pricing"))}>
+              <a href="/pricing" onMouseEnter={(e) => { closeNow(); track(e.currentTarget); }} className={link(isActive("/pricing"))}>
                 Pricing
               </a>
-              <a href="/docs" onMouseEnter={closeNow} className={link(isActive("/docs"))}>
+              <a href="/docs" onMouseEnter={(e) => { closeNow(); track(e.currentTarget); }} className={link(isActive("/docs"))}>
                 Docs
               </a>
             </nav>
 
             <div className="flex items-center gap-2">
-              <a href={LOGIN_URL} className="hidden h-10 items-center rounded-full bg-mist px-5 text-[14.5px] font-medium text-ink transition-colors hover:bg-[#e3e7f1] md:inline-flex">
-                Log in
-              </a>
-              <div className="hidden pl-1 md:block">
-                <CircleLink href={SIGN_UP_URL} size="sm">
+              {overHero ? (
+                <a href={LOGIN_URL} className="hidden h-9 items-center px-3 text-[14.5px] font-medium text-white/90 transition-colors hover:text-white lg:inline-flex">
+                  Log in
+                </a>
+              ) : (
+                <div className="hidden lg:block">
+                  <PillButton href={LOGIN_URL} size="sm" variant="light" icon={false}>
+                    Log in
+                  </PillButton>
+                </div>
+              )}
+              <div className="hidden lg:block">
+                <PillButton href={SIGN_UP_URL} size="sm" variant={overHero ? "light" : "primary"} icon={false}>
                   Get started
-                </CircleLink>
+                </PillButton>
               </div>
               <button
                 type="button"
                 aria-label="Menu"
                 aria-expanded={open}
                 onClick={() => setOpen((v) => !v)}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink md:hidden"
+                className={`flex h-10 w-10 items-center justify-center rounded-lg border transition-colors lg:hidden ${
+                  overHero ? "border-white/40 text-white" : "border-line text-ink"
+                }`}
               >
                 {open ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
               </button>
             </div>
 
-            {openMenu ? (
-              <div className="pointer-events-none absolute left-0 right-0 top-full z-50 hidden justify-center md:flex">
-                <div className="pt-2">
-                  <div
-                    onMouseEnter={cancelClose}
-                    onMouseLeave={scheduleClose}
-                    className="pointer-events-auto overflow-hidden rounded-[26px] bg-white p-5 shadow-[0_30px_80px_-24px_rgba(11,15,25,0.35)] ring-1 ring-mist-line"
-                    style={{ width: openMenu === "features" ? "min(920px, calc(100vw - 2rem))" : "min(560px, calc(100vw - 2rem))" }}
-                  >
-                    {openMenu === "features" ? <FeaturesMenu onNavigate={closeNow} /> : <ResourcesMenu onNavigate={closeNow} />}
-                  </div>
-                </div>
-              </div>
-            ) : null}
           </div>
         </Container>
+
+        {/* The panel runs the full width of the page, flush under the header. It stays in the page and is
+            shown or hidden with a fade and a short slide, so it animates out as well as in. Moving between
+            Features and Resources swaps the contents, which come in row by row. Closed, it is invisible and
+            cannot be tabbed into. */}
+        <div
+          aria-hidden={!openMenu}
+          onMouseEnter={cancelClose}
+          onMouseLeave={scheduleClose}
+          className={`absolute left-0 right-0 top-full z-50 hidden max-h-[calc(100vh-4.5rem)] overflow-y-auto border-b border-mist-line bg-white shadow-[0_32px_60px_-34px_rgba(21,38,65,0.35)] transition-[opacity,transform,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:block ${
+            openMenu ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-2 opacity-0"
+          }`}
+        >
+          <div key={shownMenu}>
+            {shownMenu === "features" ? <FeaturesMenu onNavigate={closeNow} /> : <ResourcesMenu onNavigate={closeNow} />}
+          </div>
+        </div>
       </header>
 
       {open ? (
-        <div className="fixed inset-0 z-[60] flex flex-col bg-paper px-5 pb-6 pt-3 md:hidden">
+        <div className="mega-in fixed inset-0 z-[60] flex flex-col bg-paper px-5 pb-6 pt-3 lg:hidden">
           <div className="flex h-12 items-center justify-between">
             <a href="/" className="inline-flex items-center gap-2.5 text-ink">
               <LogoMark className="h-6 w-auto" />
               <span className="font-display text-[19px] font-semibold tracking-tight">SpeedIQ</span>
             </a>
-            <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink">
+            <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink">
               <CloseIcon className="h-5 w-5" />
             </button>
           </div>
@@ -220,12 +264,12 @@ export default function Navbar() {
           </nav>
 
           <div className="grid grid-cols-2 gap-3">
-            <a href={LOGIN_URL} className="inline-flex h-12 items-center justify-center rounded-full bg-mist text-[15px] font-medium text-ink">
+            <PillButton href={LOGIN_URL} size="lg" variant="light" icon={false} className="w-full">
               Log in
-            </a>
-            <a href={SIGN_UP_URL} className="inline-flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-medium text-white">
+            </PillButton>
+            <PillButton href={SIGN_UP_URL} size="lg" variant="primary" icon={false} className="w-full">
               Get started
-            </a>
+            </PillButton>
           </div>
         </div>
       ) : null}
@@ -238,11 +282,11 @@ function MobileAccordion({ label, expanded, onToggle, children }: { label: strin
     <div className="border-b border-line">
       <button type="button" aria-expanded={expanded} onClick={onToggle} className="flex w-full items-center justify-between py-4 text-left">
         <span className="font-display text-[24px] font-medium text-ink">{label}</span>
-        <span className={`flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-transform duration-300 ${expanded ? "rotate-45" : ""}`}>
-          <Icon name="plus" className="h-3.5 w-3.5" strokeWidth={2} />
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink">
+          <Icon name="plus" className={`h-3.5 w-3.5 transition-transform duration-300 ${expanded ? "rotate-45" : ""}`} strokeWidth={2} />
         </span>
       </button>
-      {expanded ? <div className="pb-3">{children}</div> : null}
+      {expanded ? <div className="mega-in pb-3">{children}</div> : null}
     </div>
   );
 }
@@ -250,8 +294,8 @@ function MobileAccordion({ label, expanded, onToggle, children }: { label: strin
 function MobileLink({ item }: { item: { name: string; href: string; blurb: string; color: string; icon: (p: { className?: string }) => React.ReactNode } }) {
   const { name, href, blurb, icon: ItemIcon } = item;
   return (
-    <a href={href} className="flex items-center gap-3 rounded-[16px] px-2 py-2.5 transition-colors hover:bg-mist-2">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-mist text-accent">
+    <a href={href} className="flex items-center gap-3 rounded-[12px] px-2 py-2.5 transition-colors hover:bg-mist-2">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mist text-accent">
         <ItemIcon className="h-[17px] w-[17px]" />
       </span>
       <span className="min-w-0">

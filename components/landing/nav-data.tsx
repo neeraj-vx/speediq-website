@@ -1,6 +1,10 @@
 /* Data + icons for the header mega menus (Features & Resources). Kept in its own
    module so both the desktop mega panels and the mobile menu in Navbar.tsx share a
-   single source of truth. Server-safe (no "use client") — icons are plain SVGs. */
+   single source of truth. Server-safe (no "use client") — icons are plain SVGs. A
+   menu entry that is a channel (WhatsApp, Email, SMS, Voice) uses the site-wide
+   channel icon, solid and in the channel's own colour; the rest are line glyphs. */
+
+import { CHANNEL_GLYPH, type ChannelKey } from "@/components/channels/channel-icon";
 
 export type MegaItem = {
   name: string;
@@ -8,6 +12,8 @@ export type MegaItem = {
   blurb: string;
   icon: (props: { className?: string }) => React.ReactNode;
   color: string;
+  /** Set when the entry is a channel, so lists that show only names (the footer) can still draw its icon. */
+  channel?: ChannelKey;
 };
 
 export type MegaGroup = { label: string; items: MegaItem[] };
@@ -19,15 +25,16 @@ export const featureGroups: MegaGroup[] = [
     items: [
       { name: "Unified Inbox", href: "/features/inbox", blurb: "Every channel in one shared thread.", icon: InboxIcon, color: "#16557a" },
       { name: "Social", href: "/features/social", blurb: "Leads, comments & DMs from social.", icon: SocialIcon, color: "#a033ff" },
-      { name: "WhatsApp", href: "/features/whatsapp", blurb: "WhatsApp Business at scale.", icon: WhatsAppIcon, color: "#217b4c" },
-      { name: "Email", href: "/features/email", blurb: "Design, send & automate email.", icon: MailIcon, color: "#4a7bc9" },
-      { name: "SMS", href: "/features/sms", blurb: "Reliable, two-way SMS.", icon: ChatIcon, color: "#e5b32f" },
-      { name: "Voice", href: "/features/voice", blurb: "In-app dialer, every call logged.", icon: PhoneIcon, color: "#d97706" },
+      { name: "WhatsApp", href: "/features/whatsapp", blurb: "WhatsApp Business at scale.", icon: CHANNEL_GLYPH.whatsapp, color: "#217b4c", channel: "whatsapp" },
+      { name: "Email", href: "/features/email", blurb: "Design, send & automate email.", icon: CHANNEL_GLYPH.email, color: "#4a7bc9", channel: "email" },
+      { name: "SMS", href: "/features/sms", blurb: "Reliable, two-way SMS.", icon: CHANNEL_GLYPH.sms, color: "#e5b32f", channel: "sms" },
+      { name: "Voice", href: "/features/voice", blurb: "In-app dialer, every call logged.", icon: CHANNEL_GLYPH.voice, color: "#d97706", channel: "voice" },
     ],
   },
   {
     label: "Capture & grow",
     items: [
+      { name: "Campaigns", href: "/features/campaigns", blurb: "Broadcast on WhatsApp, email & SMS.", icon: MegaphoneIcon, color: "#136cfc" },
       { name: "AI Prospecting", href: "/features/prospecting", blurb: "Source local leads from Google Maps.", icon: MapIcon, color: "#0526D9" },
       { name: "Forms", href: "/features/forms", blurb: "No-code forms that become leads.", icon: FormIcon, color: "#7c3aed" },
       { name: "Booking", href: "/features/booking", blurb: "Share a page, take bookings.", icon: CalendarIcon, color: "#0d9488" },
@@ -67,6 +74,14 @@ export const resourceActiveKeys = new Set([
 
 /* ---------------- Icons ---------------- */
 
+function MegaphoneIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className}>
+      <path d="M4 10v4l9 4V6l-9 4Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M13 7.5l5-2v13l-5-2M6.5 14.5V18a1.5 1.5 0 0 0 1.5 1.5h.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 function InboxIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className}>
@@ -82,37 +97,6 @@ function SocialIcon({ className }: { className?: string }) {
       <circle cx="17" cy="6" r="2.4" stroke="currentColor" strokeWidth="1.6" />
       <circle cx="17" cy="18" r="2.4" stroke="currentColor" strokeWidth="1.6" />
       <path d="M8.1 10.9l6.8-3.8M8.1 13.1l6.8 3.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M5 19l1.1-3.3A7 7 0 1 1 9 18.2L5 19Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M9.2 9.4c-.2 1 .4 2.2 1.3 3.1.9.9 2.1 1.5 3.1 1.3.4-.1.7-.5.6-.9l-.2-.7a.6.6 0 0 0-.7-.4l-.9.2-1.3-1.3.2-.9a.6.6 0 0 0-.4-.7l-.7-.2c-.4-.1-.8.2-.9.6Z" fill="currentColor" />
-    </svg>
-  );
-}
-function MailIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className}>
-      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M4.5 7.5l7.5 5 7.5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-function ChatIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M5 5.5h14v10H9l-4 3.5V5.5Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M9 10.5h6M9 13h4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-function PhoneIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M7 3.8a1.4 1.4 0 0 1 1.4.85l1.1 2.6a1.4 1.4 0 0 1-.32 1.6l-.95.9a10.5 10.5 0 0 0 4.2 4.2l.9-.95a1.4 1.4 0 0 1 1.6-.32l2.6 1.1a1.4 1.4 0 0 1 .85 1.4v2.1a1.6 1.6 0 0 1-1.75 1.6C9.8 20.3 3.7 14.2 3.4 6.15A1.6 1.6 0 0 1 5 4.4h2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
   );
 }

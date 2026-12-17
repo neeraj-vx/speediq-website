@@ -1,8 +1,9 @@
+import type { ChannelKey } from "@/components/channels/channel-icon";
 import type { GridItem } from "@/components/site/blocks";
 import type { Shot } from "@/components/site/ProductShot";
 
 /**
- * Content for the fourteen feature pages. Every page renders the same
+ * Content for the fifteen feature pages. Every page renders the same
  * template (components/site/FeaturePage.tsx) from one of these objects, so
  * the copy lives here and the layout lives in one place.
  *
@@ -22,6 +23,8 @@ export interface FeatureContent {
   slug: string;
   name: string;
   group: "Channels" | "Grow" | "Run";
+  /** Set on the pages that are a channel: the channel icon(s) shown beside the page's name in lists. */
+  channels?: ChannelKey[];
   eyebrow: string;
   title: string;
   accent: string;
@@ -41,6 +44,9 @@ export interface FeatureContent {
 
 const shot = (file: string, alt: string, label: string, crop: Pick<Shot, "zoom" | "start"> = {}): Shot => ({ src: `/product/${file}`, alt, label, ...crop });
 
+/** An illustration instead of a screen: a section where a page of the app is the wrong picture (a map, a phone, a diagram). See components/mocks/visuals. */
+const visual = (name: string, alt: string, label: string): Shot => ({ src: `visual:${name}`, alt, label });
+
 export const FEATURES: FeatureContent[] = [
   /* ------------------------------------------------------------------ */
   {
@@ -54,7 +60,7 @@ export const FEATURES: FeatureContent[] = [
       "WhatsApp, Instagram, Facebook, website chat, email, SMS and calls land in a single shared inbox. One thread per customer, with assignment, notes and the full cross-channel history beside every reply.",
     metaTitle: "Unified inbox & live chat",
     metaDescription:
-      "One shared inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with assignment, internal notes, merged contact history and an AI assistant.",
+      "One shared inbox for WhatsApp, Instagram, Facebook, website chat, email, SMS and calls, with assignment, notes, merged contact history and an AI assistant.",
     heroBullets: ["One thread per customer across every channel", "Assign, note and resolve without leaving the conversation", "Website live chat with an AI assistant that hands off to your team"],
     heroShot: shot("inbox.png", "The SpeedIQ unified inbox with conversations from several channels", "Inbox"),
     capabilitiesTitle: "Built so context",
@@ -64,7 +70,7 @@ export const FEATURES: FeatureContent[] = [
       { icon: "merge", title: "One thread per contact", body: "Messages from every channel the same person uses collapse into one timeline. Calls and bookings show up there too." },
       { icon: "users", title: "Assignment & ownership", body: "Route conversations to the right teammate, see who owns what, and never leave a thread unanswered." },
       { icon: "note", title: "Private notes & mentions", body: "Leave internal notes and @mention colleagues inside a thread. Customers never see them." },
-      { icon: "chat", title: "Website live chat", body: "Add one script tag to your site. Visitors chat in a branded widget, with conversation starters, office hours and a help tab." },
+      { icon: "chat", channels: ["webchat"], title: "Website live chat", body: "Add one script tag to your site. Visitors chat in a branded widget, with conversation starters, office hours and a help tab." },
       { icon: "sparkle", title: "AI assistant in the chat", body: "The assistant greets visitors by name, answers from your knowledge base, captures details, books appointments and hands off to a human when needed." },
       { icon: "tag", title: "Canned replies, tags & filters", body: "Answer common questions in one click, label conversations and filter the queue by channel, status or owner." },
     ],
@@ -74,7 +80,7 @@ export const FEATURES: FeatureContent[] = [
         title: "A chat widget that does real work",
         body: "Drop the SpeedIQ widget on any site. Visitors get a fast, branded chat with starters, your office hours and a help centre tab. Behind it, your team answers from the same inbox as WhatsApp and email, and every chat becomes a lead in the CRM.",
         bullets: ["Several chats per project, each with its own opening tab and branding", "Require visitor details first, or let them start chatting", "Shared link for the chat, so it also works outside your website"],
-        shot: shot("live-chat.png", "The live chat widget set-up screen with the branded widget preview", "Live chat"),
+        shot: visual("chat-widget", "The live chat widget open on a website: a visitor asks for a visit today, the AI assistant answers and offers two buttons, Book a visit and Get a quote", "Live chat"),
       },
       {
         eyebrow: "AI assistant",
@@ -104,12 +110,13 @@ export const FEATURES: FeatureContent[] = [
     slug: "whatsapp",
     name: "WhatsApp",
     group: "Channels",
+    channels: ["whatsapp"],
     eyebrow: "WhatsApp Business",
     title: "WhatsApp Business,",
     accent: "done properly.",
     lede:
       "Connect your number through the official WhatsApp Business Platform, send approved templates at scale, chat inside the 24-hour window, take calls, and let the AI agent handle the first reply.",
-    metaTitle: "WhatsApp Business",
+    metaTitle: "WhatsApp Business API inbox & campaigns",
     metaDescription:
       "Official WhatsApp Business API in SpeedIQ: embedded signup, approved templates, broadcasts, rich media, calling, an AI agent and the shared inbox.",
     heroBullets: ["Official Business Platform with embedded signup", "Templates created, submitted and tracked in-app", "WhatsApp calling and an AI agent on your business number"],
@@ -122,7 +129,7 @@ export const FEATURES: FeatureContent[] = [
       { icon: "file", title: "Approved templates", body: "Create templates with media, variables and buttons, submit them for approval and track status in the app." },
       { icon: "megaphone", title: "Broadcast campaigns", body: "Send templates to an audience, schedule the send and watch sent, delivered and read states per recipient." },
       { icon: "clock", title: "24-hour window, handled", body: "Each conversation shows whether you can reply freely or need a template, so nothing bounces." },
-      { icon: "phone", title: "WhatsApp calling", body: "Place and answer voice calls on your business number, with calls logged on the contact timeline." },
+      { icon: "phone", channels: ["whatsapp"], title: "WhatsApp calling", body: "Place and answer voice calls on your business number, with calls logged on the contact timeline." },
       { icon: "sparkle", title: "AI agent", body: "Let the AI answer inside the window, qualify the lead, book a slot and hand off to your team with guardrails you set." },
     ],
     sections: [
@@ -130,7 +137,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Templates",
         title: "Send approved templates at scale",
         body: "Build template messages with headers, media and quick-reply buttons, submit them to Meta and reuse them in campaigns and automations. Approval status is tracked in-app so you always know what you can send.",
-        shot: shot("campaigns.png", "A WhatsApp broadcast campaign with delivery statuses", "WhatsApp campaign"),
+        shot: visual("whatsapp-broadcast", "A phone showing an approved WhatsApp template message with two quick-reply buttons, beside the delivery numbers for the send: 240 sent, 232 delivered, 171 read", "WhatsApp campaign"),
       },
       {
         eyebrow: "Conversations",
@@ -138,13 +145,13 @@ export const FEATURES: FeatureContent[] = [
         accent: "in one thread.",
         body: "Inbound messages land in the shared inbox beside the customer's email and social history. Automations and the AI agent answer common questions inside the window and route anything that needs a person to an agent.",
         bullets: ["Assignment, notes and canned replies", "AI replies in draft or auto-send mode", "Every AI tool call logged for review"],
-        shot: shot("inbox.png", "A WhatsApp conversation in the unified inbox", "Inbox"),
+        shot: visual("whatsapp-handoff", "A phone showing a WhatsApp chat where the AI answers a customer and offers a visit slot, beside the same conversation in the inbox assigned to a teammate", "Inbox"),
       },
       {
         eyebrow: "Billing",
         title: "No SpeedIQ credits for WhatsApp",
         body: "SpeedIQ does not deduct credits for WhatsApp sends. Meta's conversation charges stay on your connected Meta account, and the 24-hour window and template rules apply as usual.",
-        shot: shot("billing.png", "Billing showing separate credit buckets and the note that WhatsApp and social messages use no credits", "Billing"),
+        shot: visual("credit-buckets", "Separate credit buckets for email, SMS, voice and AI, and a separate panel showing that WhatsApp, Instagram and Facebook use no credits", "Credits"),
       },
     ],
     related: ["inbox", "automations", "voice", "social"],
@@ -161,6 +168,7 @@ export const FEATURES: FeatureContent[] = [
     slug: "social",
     name: "Social & ads",
     group: "Channels",
+    channels: ["instagram", "facebook"],
     eyebrow: "Instagram, Facebook & Google Ads",
     title: "Every social lead,",
     accent: "straight into your CRM.",
@@ -176,7 +184,7 @@ export const FEATURES: FeatureContent[] = [
     capabilitiesLede: "Ad forms, comments and DMs from connected platforms, captured, answered and organised without leaving SpeedIQ.",
     capabilities: [
       { icon: "ads", title: "Lead ads sync", body: "Facebook, Instagram and Google Ads lead forms flow into your CRM without CSV exports, ready for routing." },
-      { icon: "chat", title: "DMs in the inbox", body: "Instagram and Facebook DMs join WhatsApp and email in one shared inbox, with assignment and hand-off." },
+      { icon: "chat", channels: ["instagram", "facebook"], title: "DMs in the inbox", body: "Instagram and Facebook DMs join WhatsApp and email in one shared inbox, with assignment and hand-off." },
       { icon: "tag", title: "Comments to leads", body: "People who comment on connected posts and ads become leads automatically, with optional keyword filters." },
       { icon: "sparkle", title: "AI DM replies", body: "AI drafts or sends replies to DMs inside each platform's messaging rules, with a human able to take over any time." },
       { icon: "route", title: "Routing & automations", body: "New social leads are assigned by your routing rules and can trigger follow-up workflows instantly." },
@@ -187,13 +195,13 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Lead ads",
         title: "Ad-form leads, the moment they submit",
         body: "Connect Facebook and Instagram, plus Google Ads for its lead forms. New submissions land in the CRM with their source, where pipeline, stage, routing and assignment rules take over.",
-        shot: shot("leads.png", "The leads list with stage, owner, source and value for every lead", "Leads"),
+        shot: visual("lead-sources", "Leads from a Facebook lead ad, Instagram, Google Ads and a web form flowing into one new lead card, which lands in the New pipeline stage", "Lead sources"),
       },
       {
         eyebrow: "DMs & comments",
         title: "Conversations where your customers already are",
         body: "DMs arrive in the unified inbox next to the person's other channels. Comments on connected posts can be captured as leads and answered privately, so public threads stay clean.",
-        shot: shot("inbox.png", "An Instagram DM in the unified inbox", "Inbox"),
+        shot: visual("instagram-dm", "A phone showing an Instagram direct message thread where a customer sends a photo, beside the new lead it created in SpeedIQ", "Instagram DM"),
       },
     ],
     related: ["inbox", "automations", "crm", "analytics"],
@@ -209,6 +217,7 @@ export const FEATURES: FeatureContent[] = [
     slug: "email",
     name: "Email",
     group: "Channels",
+    channels: ["email"],
     eyebrow: "Email",
     title: "Email campaigns and replies,",
     accent: "beside every other channel.",
@@ -223,7 +232,7 @@ export const FEATURES: FeatureContent[] = [
     capabilitiesAccent: "none of the tab-switching.",
     capabilitiesLede: "From the first draft to the deliverability report, email sits right next to your other channels.",
     capabilities: [
-      { icon: "mail", title: "Rich editor & templates", body: "Compose with formatting, images, links, variables and attachments, or switch to HTML. Save templates for the team." },
+      { icon: "mail", channels: ["email"], title: "Rich editor & templates", body: "Compose with formatting, images, links, variables and attachments, or switch to HTML. Save templates for the team." },
       { icon: "users", title: "Audiences & personalisation", body: "Target contacts by attributes or behaviour and merge in personal fields so every email reads one-to-one." },
       { icon: "bolt", title: "Automated flows", body: "Trigger emails when a lead is created, a stage changes or a contact goes quiet, with branching and delays." },
       { icon: "inbox", title: "Inbound in the inbox", body: "Replies arrive in the unified inbox beside the person's WhatsApp and SMS history." },
@@ -235,7 +244,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Campaigns",
         title: "Broadcast to the right segment",
         body: "Build a campaign, choose an audience and schedule the send. Personalisation fields and saved templates keep every email on-brand and relevant.",
-        shot: shot("email-campaigns.png", "The email campaigns list with recipients, sent and failed counts", "Email campaigns"),
+        shot: visual("email-segment", "An audience of 214 maintenance plan customers filtered by tag and last service date, with the spring tune-up email that goes to them", "Email segment"),
       },
       {
         eyebrow: "Automation",
@@ -258,6 +267,7 @@ export const FEATURES: FeatureContent[] = [
     slug: "sms",
     name: "SMS",
     group: "Channels",
+    channels: ["sms"],
     eyebrow: "SMS",
     title: "Two-way SMS that",
     accent: "turns into conversations.",
@@ -272,7 +282,7 @@ export const FEATURES: FeatureContent[] = [
     capabilitiesAccent: "and compliance.",
     capabilitiesLede: "Everything you need to run SMS responsibly, from scheduling to automatic opt-out handling.",
     capabilities: [
-      { icon: "sms", title: "Two-way texting", body: "Replies land back in the unified inbox, so a broadcast can turn into a real conversation." },
+      { icon: "sms", channels: ["sms"], title: "Two-way texting", body: "Replies land back in the unified inbox, so a broadcast can turn into a real conversation." },
       { icon: "calendar", title: "Scheduled broadcasts", body: "Queue a campaign for a date and time, then watch recipient statuses as it runs." },
       { icon: "shield", title: "Keywords & opt-out", body: "STOP and custom keywords are handled automatically, with consent status tracked per contact." },
       { icon: "bolt", title: "Automated reminders", body: "Order updates, appointment reminders and verification codes fire from triggers, no one at a keyboard." },
@@ -284,13 +294,13 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Broadcasts",
         title: "Reach everyone, instantly",
         body: "Send a one-off broadcast or schedule a campaign to an audience. Recipient delivery states and failures are recorded as the send progresses, and templates keep the copy consistent.",
-        shot: shot("sms-campaigns.png", "The SMS campaigns list with recipients, sent and failed counts", "SMS campaigns"),
+        shot: visual("sms-broadcast", "A phone showing a text message from the business, beside the send results: 320 recipients, 314 delivered, 6 failed", "SMS campaigns"),
       },
       {
         eyebrow: "Replies",
         title: "Replies become conversations",
         body: "When a customer texts back, the reply lands in the unified inbox next to their WhatsApp and email history, so context is never lost and the right teammate can pick it up.",
-        shot: shot("inbox.png", "An SMS reply in the unified inbox", "Inbox"),
+        shot: visual("sms-reply", "A phone showing a text thread where a customer replies, beside that reply as a conversation in the inbox with an SMS label", "Inbox"),
       },
     ],
     related: ["inbox", "automations", "voice", "analytics"],
@@ -306,6 +316,7 @@ export const FEATURES: FeatureContent[] = [
     slug: "voice",
     name: "Voice & calling",
     group: "Channels",
+    channels: ["voice"],
     eyebrow: "Voice",
     title: "A phone that lives",
     accent: "inside your CRM.",
@@ -313,18 +324,18 @@ export const FEATURES: FeatureContent[] = [
       "Call any lead from the record or the inbox with numbers you buy in SpeedIQ, take WhatsApp calls on your business number, log every call automatically and let an AI voice agent answer when your team can't.",
     metaTitle: "Voice calls, WhatsApp calling & AI voice agent",
     metaDescription:
-      "Voice in SpeedIQ: in-app dialer with local numbers, WhatsApp calling, automatic call logging, optional recordings and an AI voice agent, all on the contact timeline.",
+      "In-app dialer with local numbers, WhatsApp calling, automatic call logging, optional recordings and an AI voice agent, all on the contact timeline.",
     heroBullets: ["Click-to-call from any lead or conversation", "Calls logged with duration, direction and outcome", "AI voice agent for inbound calls, with recordings when enabled"],
     heroShot: shot("calls.png", "The call history with phone and WhatsApp calls, durations and outcomes", "Calls"),
     capabilitiesTitle: "Calling that doesn't",
     capabilitiesAccent: "leave the conversation.",
     capabilitiesLede: "Calls sit on the same timeline as every chat, so the whole history stays in one place.",
     capabilities: [
-      { icon: "phone", title: "In-app dialer", body: "Open a lead and hit call. The dialer connects with the customer's details already on screen." },
+      { icon: "phone", channels: ["voice"], title: "In-app dialer", body: "Open a lead and hit call. The dialer connects with the customer's details already on screen." },
       { icon: "globe", title: "Local numbers", body: "Search and buy local numbers in supported countries without leaving SpeedIQ. Availability varies by country." },
       { icon: "history", title: "Automatic call logs", body: "Every call is logged with duration, direction and outcome. Nothing depends on someone remembering to note it." },
       { icon: "file", title: "Optional recordings", body: "Enable recording for coaching and quality review, then replay from the contact record." },
-      { icon: "chat", title: "WhatsApp calling", body: "Answer and place WhatsApp voice calls on your connected business number, with the customer's call permission handled." },
+      { icon: "chat", channels: ["whatsapp"], title: "WhatsApp calling", body: "Answer and place WhatsApp voice calls on your connected business number, with the customer's call permission handled." },
       { icon: "sparkle", title: "AI voice agent", body: "Let an AI agent answer inbound calls, every call or only when your team can't, with transcripts recorded. Consent-based AI calls you start are US and Canada only for now." },
     ],
     sections: [
@@ -332,7 +343,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Click-to-call",
         title: "Dial from the record, not the keypad",
         body: "Open a lead and call. No copying numbers, no second app, no losing the thread between the chat and the call. The outcome and any recording land on the timeline when you hang up.",
-        shot: shot("lead.png", "A lead record with a call in its timeline", "Lead timeline"),
+        shot: visual("call-card", "A lead record with a Call button, and a live phone call card with a running timer, mute, keypad and end call buttons", "Click-to-call"),
       },
       {
         eyebrow: "Coverage",
@@ -352,6 +363,75 @@ export const FEATURES: FeatureContent[] = [
   },
   /* ------------------------------------------------------------------ */
   {
+    slug: "campaigns",
+    name: "Campaigns",
+    group: "Grow",
+    eyebrow: "Campaigns",
+    title: "Campaigns that start",
+    accent: "conversations.",
+    lede:
+      "Send a broadcast on WhatsApp, email or SMS to an audience you choose, schedule it and watch every recipient's delivery. Replies land in the shared inbox, and each campaign shows the replies, leads and won deals it produced.",
+    metaTitle: "WhatsApp, email & SMS campaigns",
+    metaDescription:
+      "Run WhatsApp, email and SMS campaigns from one place: pick an audience, schedule the send, track every recipient, then see the replies, leads and won deals each campaign produced.",
+    heroBullets: ["One five-step flow for WhatsApp, email and SMS", "Delivery tracked per recipient, with retry for failures", "Replies, leads and won deals shown on every campaign"],
+    heroShot: shot("campaigns.png", "A WhatsApp campaign with its delivery counts, CRM results and every recipient's status", "Campaigns"),
+    capabilitiesTitle: "One flow for every",
+    capabilitiesAccent: "broadcast.",
+    capabilitiesLede: "The same steps on every channel, with each channel's own rules respected for you.",
+    capabilities: [
+      { icon: "users", title: "Audiences you can aim", body: "Pick individual contacts, everyone with a tag, or CRM leads by tag or source, instead of mailing the whole list." },
+      { icon: "file", title: "Templates per channel", body: "Approved templates for WhatsApp and SMS, a subject and body for email. WhatsApp only sends approved templates; the rest save as drafts." },
+      { icon: "calendar", title: "Send now or schedule", body: "Send straight away, queue it for a date and time, or save a draft. A review step shows the audience and the credit cost first." },
+      { icon: "chart", title: "Delivery per recipient", body: "A live progress bar and a status for every recipient. Retry the failures, cancel a send in progress, or send to just one person." },
+      { icon: "pipeline", title: "CRM results", body: "Each campaign shows the replies it earned, the leads those created, how many were won and the pipeline value." },
+      { icon: "shield", title: "Opt-outs and rules, handled", body: "SMS skips opted-out contacts, email adds an unsubscribe footer, and WhatsApp stays inside Meta's template rules." },
+    ],
+    sections: [
+      {
+        eyebrow: "Plan",
+        title: "Name it, aim it,",
+        accent: "schedule it.",
+        body: "A campaign is five short steps: details, audience, content, schedule and review. Every campaign then sits in one list with its status, recipient counts and send time, so you can see what is draft, scheduled or done.",
+        bullets: ["Send now, schedule a date and time, or save a draft", "A credit-cost preview before anything is sent", "The same steps on WhatsApp, email and SMS"],
+        shot: shot("email-campaigns.png", "The campaigns list with status, recipients, sent, failed and pending counts for each campaign", "Campaigns list"),
+      },
+      {
+        eyebrow: "Delivery",
+        title: "Watch the send,",
+        accent: "recipient by recipient.",
+        body: "Sending runs in the background in batches, so a large list never blocks you. The campaign page shows live progress and the state of every recipient, with the reason when one fails, and lets you retry just the failures.",
+        bullets: ["Sent, delivered and read on WhatsApp", "Delivered, opened, clicked and bounced on email", "Carrier delivery status on SMS"],
+        shot: visual("whatsapp-broadcast", "A phone showing an approved WhatsApp template message with two quick-reply buttons, beside the delivery numbers for the send: 240 sent, 232 delivered, 171 read", "WhatsApp campaign"),
+      },
+      {
+        eyebrow: "Results",
+        title: "From broadcast to",
+        accent: "won deals.",
+        body: "Replies come back to the shared inbox beside the person's other channels, so a teammate can pick them up. On the campaign itself, SpeedIQ counts the replies it earned, the leads those created, how many were won and the pipeline value, so you can tell which sends worked.",
+        bullets: ["Replies attributed to the campaign that earned them", "Leads created, won and pipeline value per campaign"],
+        shot: shot("email-campaign.png", "One email campaign's results: sent, delivered, opened, clicked and bounced counts, with its CRM results", "Campaign results"),
+      },
+      {
+        eyebrow: "Sequences",
+        title: "Follow-ups that stop",
+        accent: "when they reply.",
+        body: "For follow-up beyond a single send, run a timed sequence. Steps are spaced out by hours or days across WhatsApp, email and SMS, and a sequence stops as soon as the person replies, so nobody gets a nudge after they have answered.",
+        shot: shot("sequences.png", "A sequence with timed steps", "Sequences"),
+      },
+    ],
+    related: ["whatsapp", "email", "sms", "automations"],
+    faq: [
+      { q: "Which channels can I run campaigns on?", a: "WhatsApp, email and SMS. All three use the same five-step flow: details, audience, content, schedule and review, so a team that learns one has learned all three." },
+      { q: "Who can I send a campaign to?", a: "Individual contacts, everyone with a tag, or CRM leads filtered by tag or source. SMS campaigns skip contacts who have opted out, and email campaigns add an unsubscribe footer." },
+      { q: "Can I send WhatsApp campaigns to anyone?", a: "No. WhatsApp only delivers messages to people who have agreed to hear from you, and only templates Meta has approved can be sent. SpeedIQ tracks approval in-app, saves unapproved templates as drafts and records the reason when a recipient cannot be reached." },
+      { q: "Do campaigns use credits?", a: "Email and SMS campaigns use credits from the matching bucket in your plan, charged before the send and refunded automatically if a send fails. The review step previews the cost. WhatsApp campaigns use no SpeedIQ credits; Meta's charges go to your connected Meta account." },
+      { q: "What happens when someone replies?", a: "The reply lands in the shared inbox next to that person's other conversations, and it is counted against the campaign in its CRM results. A running sequence stops for that person." },
+      { q: "Can I schedule a campaign?", a: "Yes. Send now, schedule for a date and time, or save it as a draft and finish later." },
+    ],
+  },
+  /* ------------------------------------------------------------------ */
+  {
     slug: "forms",
     name: "Forms & AI chat forms",
     group: "Grow",
@@ -362,7 +442,7 @@ export const FEATURES: FeatureContent[] = [
       "Build on-brand forms without code: classic layouts, one question at a time, or an AI chat that talks the visitor through it and books a slot on the spot. Every submission becomes a lead in your CRM.",
     metaTitle: "Forms, lead capture & AI chat forms",
     metaDescription:
-      "No-code forms with logic, validation, file uploads, theming and an AI conversational mode that qualifies visitors and books appointments. Every submission becomes a lead.",
+      "No-code forms with logic, validation, file uploads and theming, plus an AI chat mode that qualifies visitors and books appointments. Every submission is a lead.",
     heroBullets: ["Drag-and-drop builder with logic and validation", "AI chat mode that qualifies, answers and books", "Hosted page, embed or popup, with draft and publish"],
     heroShot: shot("forms-builder.png", "The form builder with questions and logic", "Form builder"),
     capabilitiesTitle: "A form builder that pulls",
@@ -382,7 +462,7 @@ export const FEATURES: FeatureContent[] = [
         title: "A form that talks back",
         body: "Switch a form to AI chat and visitors get a conversation instead of fields. The assistant uses your personality and knowledge base, offers options only when the visitor needs to choose, books an available slot, and submits the lead even if the visitor leaves part-way through.",
         bullets: ["Streams replies and remembers the visitor's name", "Offers your real booking slots inline, or 'no appointment, just send'", "Partial conversations still create a lead"],
-        shot: shot("form-public.png", "A published AI chat form on a branded page", "AI chat form", { zoom: 1.7, start: { x: 0.2, y: 0.28 } }),
+        shot: visual("chat-form", "An AI chat form: the assistant asks, the visitor answers and open times appear as buttons to book", "AI chat form"),
       },
       {
         eyebrow: "Publishing",
@@ -412,9 +492,9 @@ export const FEATURES: FeatureContent[] = [
       "Share one link and let people pick a time in their own timezone, around your real availability. Reminders, reschedules and calendar invites are automatic, and every booking becomes a lead.",
     metaTitle: "Booking pages & scheduling",
     metaDescription:
-      "Branded booking pages with real availability, timezone handling, custom questions, reminders, self-serve reschedule, calendar invites, and bookings that become CRM leads.",
+      "Branded booking pages with real availability, timezones, custom questions, reminders, self-serve reschedule and invites. Every booking becomes a CRM lead.",
     heroBullets: ["Weekly hours plus date overrides", "Invitees see slots in their own timezone", "Confirmation, ICS invite and reminders sent automatically"],
-    heroShot: shot("booking-page.png", "A public booking page with available time slots", "Booking page", { zoom: 1.45, start: { x: 0.13, y: 0.04 } }),
+    heroShot: visual("booking-calendar", "A booking calendar with open days, one day picked and its open times", "Booking calendar"),
     capabilitiesTitle: "Everything you need to",
     capabilitiesAccent: "fill your calendar.",
     capabilitiesLede: "A booking experience customers finish, wired into the same CRM, automations and reminders as the rest of SpeedIQ.",
@@ -431,14 +511,14 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Your page",
         title: "Your own booking page",
         body: "Create a page with your services, meeting length, location and buffer times. Share it on your site, in an email signature or in a DM, and manage availability from the dashboard.",
-        shot: shot("bookings.png", "The bookings dashboard with upcoming meetings", "Bookings"),
+        shot: visual("booking-availability", "Weekly opening hours for a booking page, with a day off and two closed dates", "Availability"),
       },
       {
         eyebrow: "Show-ups",
         title: "Show-ups,",
         accent: "not no-shows.",
         body: "SpeedIQ emails a confirmation with a calendar invite, then reminders before the meeting. Need to move it? Invitees reschedule or cancel themselves, and your pipeline stays in sync.",
-        shot: shot("booking-page.png", "A public booking page showing the calendar and open time slots", "Booking page", { zoom: 1.45, start: { x: 0.13, y: 0.04 } }),
+        shot: visual("booking-reminders", "A timeline of confirmation, reminders, reschedule or cancel and pipeline sync after a booking, beside a reminder notification on a phone", "Booking reminders"),
       },
     ],
     related: ["forms", "inbox", "crm", "automations"],
@@ -480,7 +560,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Scan",
         title: "Scan a map, fill a list",
         body: "Choose a business type, 'dentists in Austin', 'cafés in Bandra', and set a radius. SpeedIQ finds matching local businesses and pulls their public details automatically.",
-        shot: shot("prospecting.png", "Prospecting results with ratings and contact details", "Prospecting"),
+        shot: visual("prospecting-map", "A map scan around Austin with pins for the plumbers found and a short results list ready to import into a pipeline", "Prospecting scan"),
       },
       {
         eyebrow: "Import",
@@ -508,9 +588,9 @@ export const FEATURES: FeatureContent[] = [
     accent: "for messaging.",
     lede:
       "Contacts merge every channel into one record. Leads move through drag-and-drop pipelines with scoring, source attribution, tasks and custom fields, and the whole cross-channel timeline sits beside each one.",
-    metaTitle: "CRM & pipelines",
+    metaTitle: "CRM for messaging: contacts & pipelines",
     metaDescription:
-      "A CRM built for messaging: unified contacts, drag-and-drop pipelines, lead scoring, source attribution, tasks, custom fields and a cross-channel timeline for every person.",
+      "A CRM built for messaging: unified contacts, drag-and-drop pipelines, lead scoring, source attribution, tasks, custom fields and a timeline across channels.",
     heroBullets: ["One record per person across every channel", "As many pipelines and stages as you need", "Scoring, attribution, tasks and custom fields"],
     heroShot: shot("pipeline.png", "A drag-and-drop pipeline with leads in stages", "Pipeline"),
     capabilitiesTitle: "The system of record for",
@@ -565,7 +645,7 @@ export const FEATURES: FeatureContent[] = [
       "A visual, no-code workflow builder with triggers, conditions, delays and actions. Sequences for timed follow-up, routing rules for new leads, and an AI agent that answers with guardrails and a human hand-off.",
     metaTitle: "Workflows, sequences & AI auto-reply",
     metaDescription:
-      "No-code workflows with triggers, conditions and actions, timed sequences, lead routing, and AI auto-reply with guardrails, knowledge base grounding and human hand-off.",
+      "No-code workflows: triggers, conditions, actions, timed sequences and lead routing, plus AI auto-reply with guardrails, a knowledge base and human hand-off.",
     heroBullets: ["Visual builder: trigger, conditions, actions, delays", "Sequences and lead routing out of the box", "AI replies grounded in your knowledge base"],
     heroShot: shot("workflow.png", "The visual workflow builder with a trigger and actions", "Workflow builder"),
     capabilitiesTitle: "Everything that keeps",
@@ -584,7 +664,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Builder",
         title: "Drag, connect, done",
         body: "A visual builder with triggers, branching conditions and delays. Add actions, assign, tag, move stage, message, create a task, call a webhook or run AI, and review each run in history.",
-        shot: shot("workflow.png", "A workflow with branches and actions", "Workflow builder"),
+        shot: visual("automation-recipe", "A four step automation: when a lead is created, send a WhatsApp message, wait one day, then email if there is no reply", "Workflow builder"),
       },
       {
         eyebrow: "AI agent",
@@ -598,7 +678,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Routing",
         title: "Every lead to the right rep",
         body: "Round-robin, weighted or fixed routing assigns new leads from chat, ads, forms, webhooks, bookings or prospecting as they arrive, then automations follow up.",
-        shot: shot("lead-routing.png", "Lead routing rules per pipeline", "Lead routing"),
+        shot: visual("routing", "A new lead goes through a round robin rule to one of three reps, with the next rep to receive a lead highlighted", "Lead routing"),
       },
     ],
     related: ["inbox", "crm", "whatsapp", "forms"],
@@ -619,7 +699,7 @@ export const FEATURES: FeatureContent[] = [
     accent: "the business.",
     lede:
       "Delivery, opens, clicks and replies across channels, pipeline and revenue over time, lead-source attribution and credit usage, in the currency you work in.",
-    metaTitle: "Analytics & reporting",
+    metaTitle: "Analytics & reporting for every channel",
     metaDescription:
       "Cross-channel delivery and engagement, sales and revenue dashboards, lead-source attribution and credit usage, displayed in your currency.",
     heroBullets: ["Channels compared side by side", "Pipeline value and won deals over time", "Credit usage per channel and campaign"],
@@ -640,14 +720,14 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Channels",
         title: "Every channel, one scoreboard",
         body: "Delivery, opens, clicks and replies for each channel sit side by side, so you can see which channel performs instead of stitching dashboards together.",
-        shot: shot("analytics.png", "Channel analytics compared", "Analytics"),
+        shot: visual("channel-scoreboard", "A bar chart comparing conversations by channel: WhatsApp, email, SMS, voice and Instagram", "Analytics"),
       },
       {
         eyebrow: "Revenue",
         title: "Which source",
         accent: "actually pays off.",
         body: "Tie leads and revenue back to where they came from, forms, ads, social or prospecting, so you invest in the sources that build pipeline, not just the ones that get clicks.",
-        shot: shot("leads-reports.png", "Lead reports by source and stage", "Lead reports"),
+        shot: visual("source-revenue", "Pipeline value by lead source as a ranked bar chart", "Revenue by source"),
       },
     ],
     related: ["crm", "email", "sms", "whatsapp"],
@@ -668,7 +748,7 @@ export const FEATURES: FeatureContent[] = [
     accent: "Protect everything.",
     lede:
       "Add teammates without per-seat charges, give each one the right role, and use the masked agent role so reps can work leads without ever seeing raw phone numbers or emails.",
-    metaTitle: "Team roles & permissions",
+    metaTitle: "Team roles, permissions & shared inbox",
     metaDescription:
       "Invite teammates without per-seat fees, set roles, use the masked agent role that hides contact PII, keep ownership clear and review every AI action.",
     heroBullets: ["No per-seat charges, within your plan's member limit", "Owner, admin, editor, viewer and masked agent roles", "English and Arabic interface with right-to-left layout"],
@@ -689,7 +769,7 @@ export const FEATURES: FeatureContent[] = [
         eyebrow: "Privacy",
         title: "Work leads without exposing PII",
         body: "Assign the masked agent role and contact details are replaced with a coded ID. Reps can still chat, assign and move leads; they just never see raw personal data.",
-        shot: shot("team.png", "Role assignment in team settings", "Team"),
+        shot: visual("masked-contact", "The same contact as the owner sees it, with phone and email, and as the masked agent role sees it, with a coded ID", "Masked agent role"),
       },
       {
         eyebrow: "Ownership",
@@ -713,6 +793,6 @@ export const FEATURE_BY_SLUG: Record<string, FeatureContent> = Object.fromEntrie
 
 export const FEATURE_GROUPS: { label: FeatureContent["group"]; blurb: string }[] = [
   { label: "Channels", blurb: "Every way customers reach you, in one inbox." },
-  { label: "Grow", blurb: "Fill the pipeline from forms, bookings, ads and the map." },
+  { label: "Grow", blurb: "Fill the pipeline from forms, bookings and the map, then reach out with campaigns." },
   { label: "Run", blurb: "Work every deal, automate the follow-up, see the numbers." },
 ];

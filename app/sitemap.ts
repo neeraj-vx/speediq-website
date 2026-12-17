@@ -15,6 +15,7 @@ const STATIC_PATHS: { path: string; changeFrequency: "daily" | "weekly" | "month
   { path: "features/email", changeFrequency: "monthly", priority: 0.6 },
   { path: "features/sms", changeFrequency: "monthly", priority: 0.6 },
   { path: "features/voice", changeFrequency: "monthly", priority: 0.6 },
+  { path: "features/campaigns", changeFrequency: "monthly", priority: 0.7 },
   { path: "features/prospecting", changeFrequency: "monthly", priority: 0.6 },
   { path: "features/automations", changeFrequency: "monthly", priority: 0.6 },
   { path: "features/crm", changeFrequency: "monthly", priority: 0.6 },
@@ -36,12 +37,12 @@ const STATIC_PATHS: { path: string; changeFrequency: "daily" | "weekly" | "month
   { path: "legal/acceptable-use", changeFrequency: "yearly", priority: 0.3 },
 ];
 
+// No <lastmod> on purpose. Stamping every URL with the build time tells Google
+// "everything changed today", every deploy, and it learns to ignore lastmod for
+// the whole site. Add a real per-page date here only when there is one to give.
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
   const staticEntries = STATIC_PATHS.map(({ path, changeFrequency, priority }) => ({
     url: `${BASE_URL}${path ? `/${path}` : ""}`,
-    lastModified: now,
     changeFrequency,
     priority,
   }));
@@ -49,7 +50,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // One entry per docs article, kept in sync with the docs nav registry.
   const docEntries = DOC_ITEMS.map((doc) => ({
     url: `${BASE_URL}/docs/${doc.slug}`,
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.5,
   }));

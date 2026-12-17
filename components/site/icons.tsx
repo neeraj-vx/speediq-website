@@ -1,7 +1,11 @@
 import type { SVGProps } from "react";
 
-/* A small, consistent 24px stroke icon set for the marketing site. Brand
-   marks (WhatsApp, Instagram, Facebook) live in components/landing/brand-icons. */
+import { AiMark } from "./ai-mark";
+
+/* A small, consistent 24px stroke icon set for the marketing site. Channel marks
+   (WhatsApp, Email, SMS, Voice, Instagram, Facebook...) are not in this set: they live in
+   components/channels/channel-icon, solid and in their own colours, and are used wherever
+   a channel is shown. The "chat", "mail", "sms" and "phone" glyphs here are generic UI. */
 
 export type IconName =
   | "inbox" | "chat" | "mail" | "sms" | "phone" | "globe" | "form" | "calendar" | "map" | "bolt"
@@ -58,6 +62,8 @@ const PATHS: Record<IconName, string> = {
 };
 
 export function Icon({ name, className, strokeWidth = 1.7, ...rest }: { name: IconName; strokeWidth?: number } & SVGProps<SVGSVGElement>) {
+  // "sparkle" is the site's word for AI; it is drawn as the SpeedIQ AI mark, never as a sparkle.
+  if (name === "sparkle") return <AiMark className={className} />;
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden className={className} {...rest}>
       <path d={PATHS[name]} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />

@@ -1,10 +1,10 @@
-import { CTA, FAQ, PageHero, SplitFeature, StatsStrip, Steps, toneAt } from "@/components/site/blocks";
-import { ChannelGrid } from "@/components/home/sections";
+import { FAQ, PageHero, SplitFeature, StatsStrip, Steps, toneAt } from "@/components/site/blocks";
+import { Channels } from "@/components/home/HomeSections";
 import { Section, SectionHeader } from "@/components/site/primitives";
 import { pageMeta } from "@/lib/landing/seo";
 
 export const metadata = pageMeta(
-  "Product tour",
+  "Product tour: unified inbox, CRM & AI",
   "A tour of SpeedIQ: the unified inbox and live chat, the AI assistant, WhatsApp and every other channel, the CRM, forms and booking, workflows and reporting.",
   "/product",
 );
@@ -28,7 +28,7 @@ export default function ProductPage() {
         compact
       />
 
-      <ChannelGrid title="Channels and lead sources" />
+      <Channels />
 
       <Section size="sm">
         <StatsStrip
@@ -59,7 +59,7 @@ export default function ProductPage() {
             title="Leads from everywhere,"
             accent="routed automatically."
             body="Forms, AI chat forms, booking pages, ad lead forms, comments, webhooks, prospecting scans and inbound messages all create leads in one CRM, then routing rules hand them to the right person."
-            shot={{ src: "/product/forms-builder.png", alt: "The form builder", label: "Forms" }}
+            shot={{ src: "visual:lead-sources", alt: "Leads from a Facebook lead ad, Instagram, Google Ads and a web form flowing into one new lead card, which lands in the New pipeline stage", label: "Lead capture" }}
             cta={{ label: "Forms", href: "/features/forms" }}
           />
           <SplitFeature
@@ -87,8 +87,8 @@ export default function ProductPage() {
             title="Broadcasts and sequences"
             accent="on every channel."
             body="Send WhatsApp templates, emails and SMS to audiences, schedule them, and run timed sequences that stop when the person replies. Delivery states per recipient."
-            shot={{ src: "/product/campaigns.png", alt: "Campaigns", label: "Campaigns" }}
-            cta={{ label: "WhatsApp", href: "/features/whatsapp" }}
+            shot={{ src: "visual:whatsapp-broadcast", alt: "A phone showing an approved WhatsApp template message, beside the delivery numbers for the send", label: "Campaigns" }}
+            cta={{ label: "Campaigns", href: "/features/campaigns" }}
           />
           <SplitFeature
             reverse
@@ -117,7 +117,6 @@ export default function ProductPage() {
       </Section>
 
       <FAQ items={faq} title="How the platform works." />
-      <CTA />
     </main>
   );
 }

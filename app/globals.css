@@ -9,29 +9,33 @@
    body is Inter (both loaded in app/layout.tsx).
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --ink: #0b0f19;
-  --body: #4b5367;
-  --muted: #7b8294;
-  --faint: #a3a9b8;
-  --line: #e6e8ee;
-  --line-strong: #d6d9e2;
-  --surface: #f6f7fa;
-  --surface-2: #eef0f5;
-  --accent: #0526d9;
-  --accent-ink: #0a1c9e;
-  --accent-soft: #eef1ff;
-  --accent-soft-2: #dfe5ff;
+  /* The palette: Blue #136CFC, Dark Blue #152641, Green #C3F84A, Light Blue #eef0f3. Ink is the dark blue,
+     and the neutrals are a plain modern grey (#EEF0F3 for tiles); blue accent chips keep a pale blue tint. */
+  --ink: #152641;
+  --body: #4b5262;
+  --muted: #79808f;
+  --faint: #a4a9b5;
+  --line: #e3e5ea;
+  --line-strong: #d1d5dc;
+  --surface: #f6f7f9;
+  --surface-2: #eef0f3;
+  /* Azure, sampled from the reference sky. The old ultramarine was #0526d9. */
+  --accent: #136cfc;
+  --accent-ink: #0c4fc4;
+  --accent-soft: #e7f0fe;
+  --accent-soft-2: #cfe2fb;
   --ok: #16a34a;
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  /* Modest radii. Big rounding is kept only for the glass browser frame. */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --shadow-shot: 0 1px 2px rgba(11, 15, 25, 0.06), 0 24px 60px -24px rgba(11, 15, 25, 0.25);
   /* Cool neutral surfaces used by the home page and the site chrome. */
   --paper: #ffffff;
-  --mist: #eef0f5;
-  --mist-2: #f5f6fa;
-  --mist-line: #e3e6ee;
+  --mist: #eef0f3;
+  --mist-2: #f6f7f9;
+  --mist-line: #e0e3e8;
 }
 
 @layer base {
@@ -71,27 +75,111 @@
   .text-pretty {
     text-wrap: pretty;
   }
-  /* Pastel gradient panels that frame a product screenshot. The ::before adds
-     a soft highlight so the flat gradient reads as a surface. */
+  /* Panels that frame a product screenshot: a flat colour (see the .g-solid-* classes at the end of this file). */
   .g-panel { position: relative; isolation: isolate; }
-  .g-panel::before {
-    content: "";
+  /* The credit top-up sliders on /pricing. The input itself is the 6px track (its filled part is an inline background),
+     the thumb is a flat white disc with a blue ring. -7px centres a 20px thumb on that 6px track in WebKit. */
+  .credit-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+  .credit-slider::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+  .credit-slider::-moz-range-track { height: 6px; background: transparent; }
+  .credit-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border-radius: 9999px;
+    border: 2px solid #136cfc;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(10, 30, 90, 0.22);
+  }
+  .credit-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    border: 2px solid #136cfc;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(10, 30, 90, 0.22);
+  }
+  .credit-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(19, 108, 252, 0.22); }
+  .credit-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(19, 108, 252, 0.22); }
+  /* The header is a sticky bar that takes up room above the page (h-16 plus its 1px border) and is transparent until the
+     page scrolls. A hero with the grid pulls up under it by that much, so the grid runs to the very top of the page
+     and the hero content keeps its own spacing. Keep 65px in step with the header in components/site/Navbar.tsx. */
+  .hero-top {
+    margin-top: -65px;
+    padding-top: 65px;
+  }
+  /* Graph-paper grid behind the hero headline, on the home page and every inner page's hero and nowhere else.
+     It fades out toward the edges and the bottom so it reads as texture, not as an object. */
+  .hero-grid {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      radial-gradient(55% 45% at 12% 0%, rgba(255, 255, 255, 0.5), transparent 70%),
-      radial-gradient(40% 40% at 95% 8%, rgba(255, 255, 255, 0.32), transparent 70%);
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(21, 38, 65, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(21, 38, 65, 0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 0%, #000 22%, transparent 78%);
+    mask-image: radial-gradient(ellipse 62% 58% at 50% 0%, #000 22%, transparent 78%);
   }
-  .g-periwinkle { background: linear-gradient(160deg, #e8edff 0%, #bccaff 60%, #d0daff 100%); }
-  .g-sky { background: linear-gradient(160deg, #e1f0ff 0%, #aed2ff 65%, #c6e0ff 100%); }
-  .g-indigo { background: linear-gradient(160deg, #d3dafe 0%, #93a6ff 65%, #adbcff 100%); }
-  .g-slate { background: linear-gradient(160deg, #f3f5fa 0%, #cdd3e2 65%, #dde1ec 100%); }
-  .g-blue { background: linear-gradient(160deg, #4a70ff 0%, #0526d9 70%, #2a47ea 100%); }
-  /* Progress bar on the active hero tab. Its end advances the tabs, so with
-     reduced motion (animation off) the tabs simply stay put. */
-  .tab-progress { animation: tab-progress 5s linear forwards; transform: scaleX(0); }
-  @keyframes tab-progress { to { transform: scaleX(1); } }
+  /* The showcase band behind the product window: the reference sky's azure, deep
+     at the top where the tab sits and paling below, with two soft blooms. */
+  .g-shade {
+    background: #136cfc;
+  }
+  /* The sky hero (HOME_HERO_STYLE "sky"): azure, deep at the top and paling toward
+     the horizon, with procedural clouds (public/landing/sky-clouds.svg) on top. */
+  .sky {
+    background:
+      url("/landing/sky-clouds.svg") center bottom / cover no-repeat,
+      linear-gradient(180deg, #1863cc 0%, #136cfc 34%, #2f88ec 62%, #79bbfa 86%, #a9d3f9 100%);
+  }
+  /* ── One visual language for every home section ───────────────────────────
+     The heading chip (the same azure block the hero uses), the tinted band, and the motion helpers. */
+  /* Header menus: contents fade up as the menu opens, and each item follows the one before it. */
+  @keyframes mega-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .mega-in { animation: mega-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .mega-item { animation: mega-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 30ms + 60ms); }
+  /* Scroll reveal (components/home/motion.tsx). */
+  .rv { transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
+  .rv-hidden { opacity: 0; transform: translateY(20px); }
+  .rv-in { opacity: 1; transform: none; }
+  /* Loops inside a hidden reveal wait until it appears. */
+  .rv-hidden .anim, .rv-hidden .anim * { animation-play-state: paused !important; }
+  .anim, .anim-i { animation-fill-mode: backwards; }
+  .a-grow-y { transform-origin: bottom; animation: grow-y 1.1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .a-grow-x { transform-origin: left; animation: grow-x 1.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .a-pop { animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+  .a-in { animation: msg-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .a-float { animation: float-y 6s ease-in-out infinite; }
+  .a-float-2 { animation: float-y 7.5s ease-in-out -2.5s infinite; }
+  .a-badge { animation: badge-pulse 7s ease-in-out infinite backwards; }
+  .a-pick { animation: pick 6s ease-in-out infinite; }
+  .a-dot { animation: dot-bounce 1.1s ease-in-out infinite; }
+  .tab-progress { animation: grow-x 5s linear forwards; transform-origin: left; }
+  /* The "typing" bubble: appears, bounces, then collapses as the reply lands. */
+  .a-typing { max-height: 40px; overflow: hidden; animation: msg-in 0.3s ease 0.9s backwards, type-out 0.25s ease 2.2s forwards; }
+  @keyframes type-out { to { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; } }
+  @keyframes grow-y { from { transform: scaleY(0); } }
+  @keyframes grow-x { from { transform: scaleX(0); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.6); } }
+  @keyframes msg-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  @keyframes badge-pulse {
+    0%, 70% { transform: scale(0); opacity: 0; }
+    76% { transform: scale(1.25); opacity: 1; }
+    82%, 94% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+  @keyframes pick { 0%, 28% { opacity: 1; transform: scale(1.12); } 34%, 100% { opacity: 0.4; transform: scale(1); } }
+  @keyframes dot-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-3px); opacity: 1; } }
   /* Slow drift for the decorative shapes. Purely additive. */
   .float-a { animation: float-a 9s ease-in-out infinite; }
   .float-b { animation: float-b 11s ease-in-out infinite; }
@@ -118,14 +206,118 @@
     to { opacity: 1; transform: none; }
   }
   /* Native <details> FAQ: rotate the chevron when open. */
-  details.faq > summary { list-style: none; }
-  details.faq > summary::-webkit-details-marker { display: none; }
-  details.faq[open] .faq-chevron { transform: rotate(45deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rise, .float-a, .float-b, .float-c { animation: none !important; }
-  .tab-progress { animation: none !important; transform: scaleX(0); }
-  .tab-progress-track { display: none; }
+  .a-grow-y, .a-grow-x, .a-pop, .a-in, .a-float, .a-float-2, .a-badge, .a-pick, .a-dot, .tab-progress, .mega-in, .mega-item { animation: none !important; }
+  .a-typing { display: none; }
+  .a-badge { opacity: 1; transform: none; }
+  .rv, .rv-hidden { transition: none !important; opacity: 1 !important; transform: none !important; }
   html { scroll-behavior: auto; }
+}
+
+/* Flat tiles in the palette: blue, light blue, dark blue, green, or a real photo. A mockup sits on a solid tile or on a
+   photo (see components/home/Stage.tsx). Plain unlayered CSS so classes built from a variable are not purged. */
+.stage-blue { background: #136cfc; }
+.stage-sky { background: #e0ebfa; }
+.stage-light { background: #eef0f3; }
+.stage-dark { background: #152641; }
+.g-solid-blue { background: #136cfc; }
+.g-solid-light { background: #eef0f3; }
+.g-solid-dark { background: #152641; }
+.g-solid-lime { background: #c3f84a; }
+.stage-lime { background: #c3f84a; }
+/* Blue and lime stay apart: inside a lime tile the accent colour is the dark blue, so a mockup's blue chips,
+   ticks and links never sit on the green. Product screenshots are images and keep their own colours. */
+.stage-lime, .g-solid-lime, .on-lime { --accent: #152641; --accent-ink: #152641; --accent-soft: #e6f9ad; --accent-soft-2: #d6f27f; }
+
+/* Line patterns on the flat stages: thin strokes drawn as a mask over the stage colour, so the same
+   shape works on every tone. Kept very faint. Unlayered, like the stage colours above, because
+   the class names are built from variables. */
+.stage-pattern { position: absolute; inset: 0; z-index: -1; pointer-events: none; background-color: var(--pat, rgba(255,255,255,0.16));
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: center; mask-position: center; }
+.pat-on-blue { --pat: rgba(255,255,255,0.07); }
+.pat-on-dark { --pat: rgba(255,255,255,0.08); }
+.pat-on-light { --pat: rgba(255,255,255,0.8); }
+.pat-on-lime { --pat: rgba(255,255,255,0.4); }
+
+/* Mesh gradient under the line patterns: two layers of soft radial blobs, each drifting and turning
+   on its own slow loop. Only transforms animate, so it stays on the compositor. The base colour on the
+   element is what shows between blobs. */
+.stage-mesh { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.stage-mesh::before, .stage-mesh::after { content: ""; position: absolute; inset: -35%; }
+.stage-mesh::before {
+  background:
+    radial-gradient(34% 34% at 22% 28%, var(--m1) 0, transparent 72%),
+    radial-gradient(30% 30% at 78% 72%, var(--m2) 0, transparent 72%);
+  animation: mesh-a 19s ease-in-out var(--md, 0s) infinite alternate;
+}
+.stage-mesh::after {
+  background:
+    radial-gradient(32% 32% at 76% 24%, var(--m3) 0, transparent 72%),
+    radial-gradient(36% 36% at 26% 80%, var(--m4) 0, transparent 72%);
+  animation: mesh-b 26s ease-in-out var(--md, 0s) infinite alternate;
+}
+@keyframes mesh-a { from { transform: translate3d(-8%, -5%, 0) rotate(0deg) scale(1); } to { transform: translate3d(9%, 7%, 0) rotate(18deg) scale(1.14); } }
+@keyframes mesh-b { from { transform: translate3d(8%, 6%, 0) rotate(0deg) scale(1.1); } to { transform: translate3d(-9%, -6%, 0) rotate(-20deg) scale(1); } }
+.mesh-on-blue { background: #136cfc; --m1: #5a9bff; --m2: #0a4fd0; --m3: #3b86ff; --m4: #0e5ae0; }
+.mesh-on-light { background: #eef0f3; --m1: #ffffff; --m2: #dfe2e8; --m3: #f7f8fa; --m4: #d8dce4; }
+.mesh-on-lime { background: #c3f84a; --m1: #e0fd8c; --m2: #a9e72c; --m3: #d3fa68; --m4: #9fdc22; }
+.mesh-on-dark { background: #152641; --m1: #26426f; --m2: #0e1b30; --m3: #1d3a64; --m4: #12233b; }
+@media (prefers-reduced-motion: reduce) { .stage-mesh::before, .stage-mesh::after { animation: none; } }
+.pat-circles { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22105%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22210%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22315%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22420%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22525%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22630%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22735%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22840%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22945%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221050%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221155%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221260%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221365%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22105%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22210%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22315%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22420%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22525%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22630%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22735%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22840%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%22945%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221050%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221155%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221260%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%221000%22%20cy%3D%220%22%20r%3D%221365%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); }
+.pat-arcs { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%2295%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22190%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22285%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22380%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22475%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22570%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22665%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22760%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22855%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22950%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%221045%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%221140%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%221235%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%2295%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22190%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22285%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22380%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22475%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22570%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22665%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22760%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22855%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%22950%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%221045%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%221140%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22700%22%20r%3D%221235%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); }
+.pat-waves { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M-20%2020%20C%20180%20-50%2C%20330%2090%2C%20520%2020%20S%20860%20-50%2C%201020%2020%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%2086%20C%20180%20-2%2C%20330%20174%2C%20520%2086%20S%20860%20-2%2C%201020%2086%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20152%20C%20180%2046%2C%20330%20258%2C%20520%20152%20S%20860%2046%2C%201020%20152%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20218%20C%20180%20148%2C%20330%20288%2C%20520%20218%20S%20860%20148%2C%201020%20218%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20284%20C%20180%20196%2C%20330%20372%2C%20520%20284%20S%20860%20196%2C%201020%20284%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20350%20C%20180%20244%2C%20330%20456%2C%20520%20350%20S%20860%20244%2C%201020%20350%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20416%20C%20180%20346%2C%20330%20486%2C%20520%20416%20S%20860%20346%2C%201020%20416%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20482%20C%20180%20394%2C%20330%20570%2C%20520%20482%20S%20860%20394%2C%201020%20482%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20548%20C%20180%20442%2C%20330%20654%2C%20520%20548%20S%20860%20442%2C%201020%20548%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20614%20C%20180%20544%2C%20330%20684%2C%20520%20614%20S%20860%20544%2C%201020%20614%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20680%20C%20180%20592%2C%20330%20768%2C%20520%20680%20S%20860%20592%2C%201020%20680%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M-20%2020%20C%20180%20-50%2C%20330%2090%2C%20520%2020%20S%20860%20-50%2C%201020%2020%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%2086%20C%20180%20-2%2C%20330%20174%2C%20520%2086%20S%20860%20-2%2C%201020%2086%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20152%20C%20180%2046%2C%20330%20258%2C%20520%20152%20S%20860%2046%2C%201020%20152%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20218%20C%20180%20148%2C%20330%20288%2C%20520%20218%20S%20860%20148%2C%201020%20218%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20284%20C%20180%20196%2C%20330%20372%2C%20520%20284%20S%20860%20196%2C%201020%20284%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20350%20C%20180%20244%2C%20330%20456%2C%20520%20350%20S%20860%20244%2C%201020%20350%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20416%20C%20180%20346%2C%20330%20486%2C%20520%20416%20S%20860%20346%2C%201020%20416%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20482%20C%20180%20394%2C%20330%20570%2C%20520%20482%20S%20860%20394%2C%201020%20482%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20548%20C%20180%20442%2C%20330%20654%2C%20520%20548%20S%20860%20442%2C%201020%20548%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20614%20C%20180%20544%2C%20330%20684%2C%20520%20614%20S%20860%20544%2C%201020%20614%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-20%20680%20C%20180%20592%2C%20330%20768%2C%20520%20680%20S%20860%20592%2C%201020%20680%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); }
+.pat-lines { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M-700%20700%20L0%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-642%20700%20L58%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-584%20700%20L116%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-526%20700%20L174%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-468%20700%20L232%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-410%20700%20L290%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-352%20700%20L348%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-294%20700%20L406%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-236%20700%20L464%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-178%20700%20L522%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-120%20700%20L580%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-62%20700%20L638%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-4%20700%20L696%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M54%20700%20L754%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M112%20700%20L812%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M170%20700%20L870%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M228%20700%20L928%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M286%20700%20L986%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M344%20700%20L1044%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M402%20700%20L1102%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M460%20700%20L1160%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M518%20700%20L1218%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M576%20700%20L1276%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M634%20700%20L1334%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M692%20700%20L1392%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M750%20700%20L1450%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M808%20700%20L1508%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M866%20700%20L1566%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M924%20700%20L1624%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M982%20700%20L1682%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M-700%20700%20L0%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-642%20700%20L58%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-584%20700%20L116%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-526%20700%20L174%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-468%20700%20L232%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-410%20700%20L290%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-352%20700%20L348%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-294%20700%20L406%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-236%20700%20L464%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-178%20700%20L522%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-120%20700%20L580%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-62%20700%20L638%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M-4%20700%20L696%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M54%20700%20L754%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M112%20700%20L812%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M170%20700%20L870%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M228%20700%20L928%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M286%20700%20L986%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M344%20700%20L1044%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M402%20700%20L1102%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M460%20700%20L1160%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M518%20700%20L1218%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M576%20700%20L1276%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M634%20700%20L1334%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M692%20700%20L1392%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M750%20700%20L1450%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M808%20700%20L1508%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M866%20700%20L1566%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M924%20700%20L1624%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M982%20700%20L1682%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); }
+.pat-fan { -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M0%20700%20L1000%20700%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20656%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20612%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20568%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20524%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20480%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20436%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20392%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20348%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20304%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20260%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20216%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20172%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20128%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%2084%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%2040%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20-4%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L875%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L750%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L625%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L500%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L375%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L250%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L125%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L0%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20700%22%20width%3D%221000%22%20height%3D%22700%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.4%22%3E%3Cpath%20d%3D%22M0%20700%20L1000%20700%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20656%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20612%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20568%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20524%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20480%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20436%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20392%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20348%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20304%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20260%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20216%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20172%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20128%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%2084%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%2040%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L1000%20-4%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L875%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L750%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L625%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L500%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L375%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L250%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L125%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3Cpath%20d%3D%22M0%20700%20L0%200%22%20vector-effect%3D%22non-scaling-stroke%22%2F%3E%3C%2Fsvg%3E"); }
+/* The logo marquee. It pauses under the pointer and stops for reduced motion. */
+.marquee-track { display: flex; width: max-content; animation: marquee 46s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; } }
+
+/* Product mockups (components/mocks). Real HTML copies of the app's screens, drawn at a fixed
+   1600x1000 and scaled down by MockScreen. The site shifts Tailwind's weight scale up a notch and
+   sets its own radii, so this scope puts the app's values back: Inter at 400/500/600, no
+   font features, and the app's text colour. Mocks should use px sizes and zinc/hex colours. */
+.mock-root {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-feature-settings: normal;
+  color: #18181b;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  cursor: default;
+  user-select: none;
+}
+.mock-root *, .mock-root *::before, .mock-root *::after { box-sizing: border-box; }
+.mock-root .font-normal { font-weight: 400; }
+.mock-root .font-medium { font-weight: 500; }
+.mock-root .font-semibold { font-weight: 600; }
+.mock-root .font-bold { font-weight: 700; }
+.mock-root svg { flex: none; }
+.mock-root .mock-dots {
+  background-image: radial-gradient(rgba(24, 24, 27, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.mock-root .mock-scroll-fade { background: linear-gradient(to bottom, rgba(250, 250, 250, 0), #fafafa 70%); }
+
+/* The app's two button looks, copied from app/globals.css (.ui-btn-dark / .ui-btn-light): a flat
+   colour with a soft top-to-bottom highlight, a hairline edge and a small drop shadow. The mocks
+   use them for primary and outline buttons, active tabs and the active sidebar row. */
+.mock-root .mock-btn-dark {
+  background-color: #0526d9;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(3, 24, 150, 0.9), inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(5, 38, 217, 0.3);
+}
+.mock-root .mock-btn-light {
+  background-color: #ffffff;
+  background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(30, 60, 140, 0.075));
+  color: #18181b;
+  box-shadow: inset 0 0 0 1px rgba(10, 30, 90, 0.1), inset 0 2px 0 #ffffff, 0 1px 2px rgba(10, 30, 90, 0.1);
 }

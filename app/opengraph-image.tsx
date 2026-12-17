@@ -23,14 +23,14 @@ export default function OpengraphImage() {
           justifyContent: "center",
           padding: "84px",
           background: "linear-gradient(135deg, #ffffff 0%, #eef1ff 50%, #c3cfff 100%)",
-          color: "#0b0f19",
+          color: "#152641",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO_URI} width={52} height={37} alt="" />
-          <div style={{ fontSize: 26, letterSpacing: 6, color: "#4b5367" }}>
+          <div style={{ fontSize: 26, letterSpacing: 6, color: "#4b5262" }}>
             SPEEDIQ
           </div>
         </div>
@@ -52,7 +52,7 @@ export default function OpengraphImage() {
           style={{
             marginTop: 30,
             fontSize: 30,
-            color: "#4b5367",
+            color: "#4b5262",
             maxWidth: 800,
           }}
         >

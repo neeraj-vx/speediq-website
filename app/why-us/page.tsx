@@ -1,9 +1,9 @@
-import { CTA, FAQ, FeatureGrid, PageHero } from "@/components/site/blocks";
+import { FAQ, FeatureGrid, PageHero } from "@/components/site/blocks";
 import { Checklist, Section, SectionHeader } from "@/components/site/primitives";
 import { pageMeta } from "@/lib/landing/seo";
 
 export const metadata = pageMeta(
-  "Why SpeedIQ",
+  "Why teams choose SpeedIQ for customer messaging",
   "Why teams choose SpeedIQ: one inbox for every channel, an AI assistant that books and hands off, a CRM underneath, fixed pricing with no per-seat fees.",
   "/why-us",
 );
@@ -41,12 +41,12 @@ export default function WhyUsPage() {
       </Section>
 
       <Section tone="surface">
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionHeader eyebrow="What you get" title="The whole loop," accent="not a slice of it." size="sm" lede="Everything below is included on every plan, within its limits." />
+            <SectionHeader eyebrow="What you get" title="The whole loop," accent="not a slice of it." size="sm" lede="Everything below is included on every plan, within its limits." align="left" />
           </div>
           <div className="lg:col-span-7">
-            <div className="grid gap-x-10 gap-y-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
               <Checklist items={["Unified inbox with assignment and notes", "Website live chat widget", "AI assistant with booking and hand-off", "WhatsApp Business Platform", "Instagram, Facebook and Google Ads leads", "Email and SMS campaigns", "Voice and WhatsApp calling"]} />
               <Checklist items={["CRM with pipelines, scoring and tasks", "Forms and AI chat forms", "Booking pages", "Google Maps prospecting", "Workflows, sequences and routing", "Analytics in your currency", "English and Arabic interface"]} />
             </div>
@@ -55,7 +55,6 @@ export default function WhyUsPage() {
       </Section>
 
       <FAQ items={faq} title="Fair questions to ask." />
-      <CTA />
     </main>
   );
 }

@@ -69,7 +69,7 @@ export function LegalLayout({
 
   return (
     <main>
-      <PageHero eyebrow={eyebrow} title={title} accent={accent} lede={subtitle} primary={null} compact />
+      <PageHero title={title} accent={accent} lede={subtitle} primary={null} compact />
 
       <Container className="py-12 sm:py-16">
         <div className="mx-auto max-w-3xl">
@@ -83,7 +83,7 @@ export function LegalLayout({
               <section key={s.heading} className="border-b border-mist-line py-9 last:border-b-0">
                 <div className="flex items-baseline gap-4">
                   <span className="font-display text-[14px] font-normal text-faint">{String(i + 1).padStart(2, "0")}</span>
-                  <h2 className="font-display text-[24px] font-light leading-[1.2] tracking-[-0.02em] text-ink">{s.heading}</h2>
+                  <h2 className="font-display text-[24px] [font-weight:400] leading-[1.2] tracking-[-0.02em] text-ink">{s.heading}</h2>
                 </div>
                 <div className="mt-4 sm:pl-[30px]">
                   <Blocks blocks={s.blocks} />
@@ -93,10 +93,10 @@ export function LegalLayout({
           </div>
 
           <div className="mt-14">
-            <h2 className="font-display text-[26px] font-light tracking-[-0.02em] text-ink">More policies</h2>
+            <h2 className="font-display text-[26px] [font-weight:400] tracking-[-0.02em] text-ink">More policies</h2>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {others.map((p) => (
-                <a key={p.href} href={p.href} className="group flex items-center justify-between rounded-[20px] bg-mist-2 px-5 py-4 text-[15px] font-medium text-ink transition-colors hover:bg-mist">
+                <a key={p.href} href={p.href} className="group flex items-center justify-between rounded-[16px] bg-[#eef0f3] px-5 py-4 text-[15px] font-medium text-ink transition-colors hover:bg-[#e3e5e9]">
                   {p.label}
                   <Icon name="arrow-up-right" className="h-4 w-4 text-faint transition-colors group-hover:text-ink" strokeWidth={2} />
                 </a>

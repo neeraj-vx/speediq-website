@@ -44,7 +44,7 @@ export default {
         card: "0 1px 2px rgba(11, 15, 25, 0.04), 0 8px 24px -16px rgba(11, 15, 25, 0.18)",
       },
       maxWidth: {
-        site: "1320px",
+        site: "1360px",
       },
     },
   },

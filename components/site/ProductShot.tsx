@@ -2,11 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { PanelFrame, ShotPanel, type Tone } from "@/components/home/ShotPanel";
+import type { PatternKind } from "@/components/home/StagePattern";
+
+import { getMock } from "@/components/mocks/registry";
 
 import { Icon } from "./icons";
 
 /**
- * A product screenshot in a pastel gradient panel. Screenshots live in
+ * A product screenshot in a glass browser window on a flat blue, grey or slate stage. Screenshots live in
  * public/product and are checked at build time: while one is missing, a neutral
  * UI skeleton with the label renders in its place, so pages never ship a broken
  * image.
@@ -23,7 +26,7 @@ export interface Shot {
   start?: { x: number; y: number };
 }
 
-function exists(src: string): boolean {
+export function shotExists(src: string): boolean {
   try {
     return fs.existsSync(path.join(process.cwd(), "public", src));
   } catch {
@@ -33,33 +36,45 @@ function exists(src: string): boolean {
 
 export function ProductShot({
   shot,
-  tone = "periwinkle",
+  tone = "solidBlue",
+  mode = "corner",
   side = "right",
   priority = false,
   className = "",
   sizes,
+  pattern,
 }: {
   shot: Shot;
   tone?: Tone;
+  /** corner: the window bleeds off one side. top: centred, bleeds off the bottom. */
+  mode?: "corner" | "top";
   side?: "right" | "left";
   priority?: boolean;
   className?: string;
   sizes?: string;
+  pattern?: PatternKind;
 }) {
-  if (exists(shot.src)) {
-    return <ShotPanel shot={shot} tone={tone} side={side} zoom={shot.zoom ?? 1.6} start={shot.start ?? { x: 0.03, y: 0.045 }} priority={priority} sizes={sizes} className={className} />;
+  // A screen with a mockup (components/mocks) is drawn as HTML; it brings its own default crop.
+  const mock = getMock(shot.src);
+  if (mock) {
+    // The crop set on the shot was tuned for the old image, so the mock's own crop wins.
+    // A mock always bleeds off the right edge of its stage (and the bottom), also in a reversed section: the cut then falls on the stage edge, not inside a closed window frame.
+    return <ShotPanel shot={shot} tone={tone} mode={mode} side="right" chrome zoom={mock.zoom ?? shot.zoom ?? 1.6} start={mock.start ?? shot.start ?? { x: 0.03, y: 0.045 }} priority={priority} sizes={sizes} pattern={pattern} className={className} />;
+  }
+  if (shotExists(shot.src)) {
+    return <ShotPanel shot={shot} tone={tone} mode={mode} side={side} chrome zoom={shot.zoom ?? 1.6} start={shot.start ?? { x: 0.03, y: 0.045 }} priority={priority} sizes={sizes} pattern={pattern} className={className} />;
   }
   return (
-    <PanelFrame tone={tone} side={side} className={className}>
-      <Placeholder label={shot.label ?? shot.alt} />
+    <PanelFrame tone={tone} mode={mode} side={side} chrome pattern={pattern} className={className}>
+      <ShotPlaceholder label={shot.label ?? shot.alt} />
     </PanelFrame>
   );
 }
 
 /* A quiet three-pane UI skeleton that stands in for a missing screenshot. */
-function Placeholder({ label }: { label: string }) {
+export function ShotPlaceholder({ label }: { label: string }) {
   return (
-    <div className="relative aspect-[16/10] w-full bg-white" role="img" aria-label={label}>
+    <div className="relative h-full min-h-[240px] w-full bg-white" role="img" aria-label={label}>
       <div className="absolute inset-0 grid grid-cols-[44px_1fr] sm:grid-cols-[150px_230px_1fr]">
         <div className="border-r border-line bg-surface p-3">
           <div className="mb-4 h-6 w-6 rounded-md bg-accent-soft-2" />

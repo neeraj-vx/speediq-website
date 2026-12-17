@@ -2,6 +2,8 @@
 
 import { Fragment, useState } from "react";
 
+import { ChannelIcon, toChannelKey, type ChannelKey } from "@/components/channels/channel-icon";
+import { PillButton } from "@/components/site/pills";
 import { formatMoney, isPlanId } from "@/lib/pricing/config";
 import { billingIntentHref, signUpThenHref, type BillingIntent } from "@/lib/pricing/checkout-intent";
 import {
@@ -13,7 +15,7 @@ import {
   totalCredits,
 } from "@/lib/pricing/topup-items";
 import {
-  PLAN_SECTIONS as SECTIONS,
+  PLAN_SECTIONS,
   tierBlurb,
   type FeatureCell as Cell,
   type PlanShape,
@@ -44,6 +46,39 @@ export interface PricingTier extends PlanShape {
 
 type Cycle = "monthly" | "yearly";
 const num = (n: number) => n.toLocaleString("en-US");
+
+type TableRow = { label: string; cell: (t: PricingTier) => Cell; channel?: ChannelKey | null };
+type TableSection = { title: string; note?: string; rows: TableRow[] };
+
+/** A monthly allotment as a table cell: the number, or a dash when the plan has none of that bucket. */
+const creditCell = (n: number | null): Cell => ((n ?? 0) > 0 ? { kind: "text", value: num(n as number) } : { kind: "dash" });
+
+/**
+ * The comparison table: the monthly credit allotments first, then the shared plan sections. Credits are
+ * rows here (not a block inside each card) so every plan lines up, and a plan without a bucket shows a dash
+ * like it does for a channel, instead of a shorter card with a hole in it.
+ */
+const SECTIONS: TableSection[] = [
+  {
+    title: "Credits every month",
+    note: "Run out? Top up any bucket at any time.",
+    rows: [
+      { label: "Email credits", channel: "email", cell: (t) => creditCell(t.monthly_credits_email) },
+      { label: "SMS credits", channel: "sms", cell: (t) => creditCell(t.monthly_credits_sms) },
+      { label: "AI credits", cell: (t) => creditCell(t.monthly_credits_ai) },
+      { label: "Voice credits", channel: "voice", cell: (t) => creditCell(t.monthly_credits_voice) },
+    ],
+  },
+  // The shared plan sections; in "Channels" each row is a channel, so it carries that channel's icon.
+  ...PLAN_SECTIONS.map((section) => ({
+    title: section.title,
+    rows: section.rows.map((row): TableRow => ({
+      label: row.label,
+      cell: row.cell,
+      channel: section.key === "channels" ? toChannelKey(row.key) : null,
+    })),
+  })),
+];
 
 /** The plan we spotlight as the popular pick (replaces the old slider-active tier). */
 const RECOMMENDED_TIER = "pro";
@@ -77,6 +112,13 @@ const FALLBACK_BUCKETS: CreditTypeOption[] = [
   { credit_type: "sms", credit_value_usd_cents: 1.66, min_topup: 100, topup_step: 50 },
   { credit_type: "ai", credit_value_usd_cents: 1.2, min_topup: 100, topup_step: 50 },
   { credit_type: "voice", credit_value_usd_cents: 2.8, min_topup: 100, topup_step: 50 },
+];
+
+/** What the top-up buys you, as the short checklist beside the estimator. */
+const TOPUP_FACTS = [
+  "Bought together in one payment",
+  "Any time, no plan change",
+  "Top-up credits never expire while your subscription is active",
 ];
 
 /** A starting mix so the estimator shows a combined top-up out of the box. */
@@ -121,197 +163,200 @@ export default function PricingCalculator({
     buckets.reduce((sum, b) => sum + bucketPrice(amounts[b.credit_type] ?? 0, b), 0),
   );
 
+  // How much cheaper the yearly price is than twelve monthly ones, read from the plan data.
+  const savePct = (() => {
+    const t = tiers.find((x) => x.price_usd_monthly && x.price_usd_yearly);
+    return t ? Math.round((1 - (t.price_usd_yearly as number) / ((t.price_usd_monthly as number) * 12)) * 100) : 0;
+  })();
+
   // Headline price for a tier at the chosen billing cycle.
   const tierPrice = (t: PricingTier): number | null =>
     cycle === "monthly" ? t.price_usd_monthly : t.price_usd_yearly;
 
+  // The pieces below are used twice: once in the wide layout (cards as the table's column headers) and once
+  // in the phone layout (cards stacked, then a compact table), so the two never drift apart.
+  const renderCard = (t: PricingTier) => {
+    const recommended = t.id === RECOMMENDED_TIER;
+    const price = tierPrice(t);
+    return (
+      <div className={`flex h-full flex-col rounded-[16px] p-6 text-left ${recommended ? "bg-white ring-2 ring-accent" : "bg-[#eef0f3]"}`}>
+        <div className="flex min-h-[26px] items-center justify-between">
+          <span className="text-[16px] font-semibold capitalize text-ink">{t.name}</span>
+          {recommended ? <span className="rounded-[6px] bg-accent px-2 py-1 text-[10px] font-semibold tracking-wide text-white">MOST POPULAR</span> : null}
+        </div>
+        <p className="mt-1 text-[13px] leading-5 text-muted lg:min-h-[40px]">{tierBlurb(t.id)}</p>
+
+        <div className="mt-4">
+          <div className="flex items-end gap-1.5">
+            <span className="font-display text-[42px] [font-weight:400] leading-none tracking-[-0.03em] text-ink">{price != null ? money(price) : "–"}</span>
+            {price != null && <span className="pb-1 text-[13px] text-muted">/ {cycle === "monthly" ? "mo" : "yr"}</span>}
+          </div>
+          <p className="mt-1.5 min-h-[18px] text-[12px] text-muted">
+            {price != null && cycle === "yearly" ? `≈ ${money(Math.round(price / 12))} / mo, billed yearly` : "Billed monthly"}
+          </p>
+        </div>
+
+        <PillButton
+          href={checkoutHref({ kind: "plan", plan: isPlanId(t.id) ? t.id : "starter", cycle })}
+          variant={recommended ? "primary" : "light"}
+          icon={false}
+          className="mt-5 w-full"
+        >
+          Get started
+        </PillButton>
+      </div>
+    );
+  };
+
+  const renderRows = (compact: boolean) =>
+    SECTIONS.map((section) => (
+      <Fragment key={section.title}>
+        <div className={`col-span-full border-t border-black/10 text-[12px] font-semibold uppercase tracking-wide text-muted ${compact ? "pb-2 pt-6" : "pb-3 pt-8"}`}>
+          {section.title}
+        </div>
+        {section.rows.map((row) => (
+          <Fragment key={row.label}>
+            <div className={`flex items-center gap-2 border-t border-black/10 text-body ${compact ? "py-3 pr-2 text-[12.5px] leading-[1.35]" : "py-3.5 pr-8 text-[13px]"}`}>
+              {row.channel ? <ChannelIcon channel={row.channel} className={compact ? "size-3.5 shrink-0" : "size-4 shrink-0"} /> : null}
+              {row.label}
+            </div>
+            {tiers.map((t) => (
+              <div
+                key={t.id}
+                className={`flex items-center justify-center border-t border-black/10 text-center ${compact ? "py-3" : "py-3.5"} ${t.id === RECOMMENDED_TIER ? "bg-[#f2f7fe]" : ""}`}
+              >
+                <CellView cell={row.cell(t)} />
+              </div>
+            ))}
+          </Fragment>
+        ))}
+        {section.note ? (
+          <div className={`col-span-full border-t border-black/10 text-muted ${compact ? "py-3 text-[11.5px] leading-[1.4]" : "py-3.5 text-[12.5px]"}`}>
+            {section.note}
+          </div>
+        ) : null}
+      </Fragment>
+    ));
+
+  const renderIntro = (narrow: boolean) => (
+    <>
+      <h2 className="font-display text-[30px] [font-weight:400] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[34px]">Compare plans</h2>
+      <p className="mt-2 text-[14px] text-muted">One fixed price per plan, credits included.</p>
+
+      <div className="mt-6 inline-flex self-start rounded-[12px] bg-[#eef0f3] p-1">
+        {(["monthly", "yearly"] as Cycle[]).map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => setCycle(c)}
+            className={`inline-flex h-10 items-center gap-2 rounded-[9px] px-4 text-[13.5px] font-medium capitalize transition-colors ${
+              cycle === c ? "bg-white text-ink shadow-[0_1px_2px_rgba(10,30,90,0.14)]" : "text-body hover:text-ink"
+            }`}
+          >
+            {c}
+            {c === "yearly" && savePct > 0 ? <span className="rounded-[6px] bg-accent-soft px-1.5 py-0.5 text-[11px] font-semibold text-accent-ink">Save {savePct}%</span> : null}
+          </button>
+        ))}
+      </div>
+
+      <p className={`mt-5 text-[13px] leading-6 text-muted ${narrow ? "max-w-[260px]" : "max-w-xl"}`}>
+        WhatsApp and social DMs do not use SpeedIQ credits. Platform and provider terms apply separately.
+      </p>
+    </>
+  );
+
   return (
     <div className="w-full pb-12 pt-2 sm:pb-16">
       <div className="mx-auto w-full max-w-site px-5 sm:px-8">
-        {/* Model note + billing-cycle toggle */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <p className="max-w-md text-[13px] leading-6 text-body">
-            Fixed monthly plans, each with separate channel credit buckets included.{" "}
-            <span className="font-medium text-ink">
-              WhatsApp &amp; social DMs do not use SpeedIQ credits — platform and provider terms apply separately.
-            </span>
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full bg-mist p-0.5">
-              {(["monthly", "yearly"] as Cycle[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCycle(c)}
-                  className={`rounded-full px-3 py-1 text-[12px] font-semibold capitalize transition-colors ${
-                    cycle === c ? "bg-ink text-white" : "text-body"
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Plan cards merged as the comparison-table headers, columns aligned.
-            pt/px give the recommended card's lift + ring/shadow room so the
-            overflow-x wrapper (which also clips vertically) doesn't cut it off. */}
         {tiers.length > 0 && (
-          <div className="mt-8 overflow-x-auto px-2 pb-3 pt-6">
-            <div
-              className="grid min-w-[880px] items-stretch"
-              style={{ gridTemplateColumns: "minmax(0,1.5fr) repeat(3, minmax(0,1fr))" }}
-            >
-              {/* Header row: heading on the left, cards on the right */}
-              <div className="flex flex-col justify-end self-end pb-3 pr-8">
-                <div className="font-display text-[30px] font-light tracking-[-0.02em] text-ink">
-                  Compare plans
-                </div>
-                <p className="mt-1 text-[13px] text-muted">
-                  One fixed price per plan, credits included.
-                </p>
+          <>
+            {/* Phones and tablets: the intro, the plans stacked, then a compact four-column table. */}
+            <div className="lg:hidden">
+              <div className="flex flex-col">{renderIntro(false)}</div>
+              <div className="mt-8 grid grid-cols-1 gap-4">
+                {tiers.map((t) => (
+                  <div key={t.id}>{renderCard(t)}</div>
+                ))}
               </div>
-              {tiers.map((t) => {
-                const recommended = t.id === RECOMMENDED_TIER;
-                const price = tierPrice(t);
-                return (
-                  <div key={t.id} className="px-2">
+              <div className="mt-12">
+                <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.3fr) repeat(3, minmax(0,1fr))" }}>
+                  <div />
+                  {tiers.map((t) => (
                     <div
-                      className={`flex h-full flex-col rounded-[28px] bg-mist-2 p-6 text-left transition-[border-color,box-shadow,transform] duration-300 ease-out ${
-                        recommended
-                          ? "z-10 !bg-white shadow-[0_24px_60px_-24px_rgba(5,38,217,0.5)] ring-2 ring-accent lg:-translate-y-2"
-                          : ""
-                      }`}
+                      key={t.id}
+                      className={`px-1 pb-3 pt-3 text-center font-display text-[15px] capitalize tracking-[-0.01em] text-ink ${t.id === RECOMMENDED_TIER ? "rounded-t-[10px] bg-[#f2f7fe]" : ""}`}
                     >
-                      <div className="flex min-h-[24px] items-center justify-between">
-                        <span className="text-[15px] font-semibold capitalize text-ink">{t.name}</span>
-                        <span
-                          className={`rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold tracking-wide text-white transition-opacity duration-300 ${
-                            recommended ? "opacity-100" : "opacity-0"
-                          }`}
-                        >
-                          MOST POPULAR
-                        </span>
-                      </div>
-                      <p className="mt-1 text-[13px] text-muted">{tierBlurb(t.id)}</p>
-
-                      <div className="mt-5">
-                        <div className="flex items-end gap-1.5">
-                          <span className="font-display text-[40px] font-light leading-none tracking-[-0.03em] text-ink">
-                            {price != null ? money(price) : "–"}
-                          </span>
-                          {price != null && (
-                            <span className="pb-1 text-[13px] text-muted">
-                              / {cycle === "monthly" ? "mo" : "yr"}
-                            </span>
-                          )}
-                        </div>
-                        <p
-                          className={`mt-1 text-[12px] text-muted transition-opacity duration-300 ${
-                            price != null && cycle === "yearly" ? "opacity-100" : "opacity-0"
-                          }`}
-                        >
-                          {price != null && cycle === "yearly"
-                            ? `≈ ${money(Math.round(price / 12))} / mo, billed yearly`
-                            : " "}
-                        </p>
-                      </div>
-
-                      <p className={`mt-2 text-[12px] ${recommended ? "font-medium text-accent" : "text-muted"}`}>
-                        {[
-                          t.monthly_credits_email ? `${num(t.monthly_credits_email)} email` : null,
-                          t.monthly_credits_sms ? `${num(t.monthly_credits_sms)} SMS` : null,
-                          t.monthly_credits_ai ? `${num(t.monthly_credits_ai)} AI` : null,
-                          t.monthly_credits_voice ? `${num(t.monthly_credits_voice)} voice` : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || "Credits included"}
-                        <span className="text-muted"> credits / mo</span>
-                      </p>
-                      <p className="mt-1 text-[12px] text-muted">
-                        + top up SMS, Voice &amp; AI anytime
-                      </p>
-
-                      <a
-                        href={checkoutHref({ kind: "plan", plan: isPlanId(t.id) ? t.id : "starter", cycle })}
-                        className={`mt-6 inline-flex w-full items-center justify-center rounded-full py-3 text-[14.5px] font-medium transition-colors duration-300 ${
-                          recommended ? "bg-accent text-white hover:bg-accent-ink" : "bg-white text-ink hover:bg-mist"
-                        }`}
-                      >
-                        Get started
-                      </a>
+                      {t.name}
                     </div>
-                  </div>
-                );
-              })}
-
-              {/* Feature sections flow directly under the cards, columns aligned */}
-              {SECTIONS.map((section) => (
-                <Fragment key={section.title}>
-                  <div className="col-span-full border-t border-mist-line pb-3 pt-8 text-[12px] font-semibold uppercase tracking-wide text-muted">
-                    {section.title}
-                  </div>
-                  {section.rows.map((row) => (
-                    <Fragment key={row.label}>
-                      <div className="border-t border-mist-line py-3.5 pr-8 text-[13px] text-body">
-                        {row.label}
-                      </div>
-                      {tiers.map((t) => (
-                        <div
-                          key={t.id}
-                          className={`border-t border-mist-line py-3.5 text-center ${
-                            t.id === RECOMMENDED_TIER ? "bg-accent-soft/60" : ""
-                          }`}
-                        >
-                          <CellView cell={row.cell(t)} />
-                        </div>
-                      ))}
-                    </Fragment>
                   ))}
-                </Fragment>
-              ))}
+                  {renderRows(true)}
+                </div>
+              </div>
             </div>
-          </div>
+
+            {/* Wide screens: the plans are the table's column headers, columns aligned. The left column carries the
+                heading, the billing toggle and the credits note. The wrapper's padding leaves room for the recommended
+                card's ring, since overflow-x-auto also clips vertically. */}
+            <div className="hidden overflow-x-auto px-2 pb-3 pt-2 lg:block">
+              <div className="grid min-w-[900px] items-stretch" style={{ gridTemplateColumns: "minmax(0,1.4fr) repeat(3, minmax(0,1fr))" }}>
+                <div className="flex flex-col pr-8 pt-1">{renderIntro(true)}</div>
+                {tiers.map((t) => (
+                  <div key={t.id} className="px-2 pb-8">
+                    {renderCard(t)}
+                  </div>
+                ))}
+                {renderRows(false)}
+              </div>
+            </div>
+          </>
         )}
 
-        {/* Credit top-up estimator: what N credits cost as a one-time top-up */}
-        <div className="mt-16 rounded-[28px] bg-mist-2 p-7 sm:rounded-[34px] sm:p-10">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="lg:max-w-sm">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-muted">
-                Estimate a credit top-up
-              </span>
-              <h3 className="mt-2 font-display text-[34px] font-light tracking-[-0.025em] text-ink">
+        {/* Credit top-up estimator: what N credits cost as a one-time top-up. Copy and the facts on the left,
+            the buckets in a white card on the right: one row per bucket (price, amount, rate, slider), then the total. */}
+        <div className="mt-16 rounded-[20px] bg-[#eef0f3] p-6 sm:p-10">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] lg:items-start lg:gap-16">
+            <div className="lg:max-w-md lg:pt-2">
+              <h3 className="font-display text-[32px] [font-weight:400] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[34px]">
                 Need more credits?
               </h3>
-              <p className="mt-2 text-[14px] leading-7 text-muted">
-                SMS, voice, email and AI each have their own credit bucket, priced separately. Slide
-                each one to the amount you want and buy them together in one payment — any time, no
-                plan change. Top-up credits never expire while your subscription is active.
+              <p className="mt-3 text-[14px] leading-7 text-muted">
+                SMS, voice, email and AI each have their own credit bucket, priced separately. Slide each one to the
+                amount you want.
               </p>
+              <ul className="mt-6 flex flex-col gap-3.5">
+                {TOPUP_FACTS.map((fact) => (
+                  <li key={fact} className="flex items-start gap-3 text-[14px] leading-6 text-body">
+                    <CheckBadge className="mt-0.5 shrink-0" />
+                    {fact}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            <div className="w-full lg:max-w-md">
-              {/* One slider per bucket — each priced separately, bought together */}
-              <div className="flex flex-col gap-5">
+            <div className="rounded-[16px] bg-white p-5 sm:p-7">
+              {/* One slider per bucket: each priced separately, bought together */}
+              <div className="divide-y divide-black/10">
                 {buckets.map((b) => {
                   const value = amounts[b.credit_type] ?? 0;
                   const max = bucketMax(b);
                   const pct = Math.round((value / max) * 100);
                   const label = BUCKET_SHORT[b.credit_type] ?? b.credit_type;
                   return (
-                    <div key={b.credit_type}>
-                      <div className="flex items-baseline justify-between">
-                        <span className="text-[13px] font-medium text-ink">
-                          {label}{" "}
-                          <span className="font-normal text-muted">
-                            {value > 0 ? `${num(value)} credits` : "none"}
-                          </span>
+                    <div key={b.credit_type} className="py-5 first:pt-0">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink">
+                          <ChannelIcon channel={b.credit_type} className="size-4 shrink-0" />
+                          {label}
                         </span>
-                        <span className="text-[15px] font-semibold text-ink">
+                        <span className={`font-display text-[22px] [font-weight:400] leading-none tracking-[-0.02em] ${value > 0 ? "text-ink" : "text-faint"}`}>
                           {value > 0 ? money(bucketPrice(value, b)) : "–"}
                         </span>
+                      </div>
+                      <div className="mt-1.5 flex items-baseline justify-between gap-4 text-[12.5px]">
+                        <span className={value > 0 ? "font-medium text-body" : "text-muted"}>
+                          {value > 0 ? `${num(value)} credits` : "None selected"}
+                        </span>
+                        <span className="text-faint">≈ {money(bucketPrice(1000, b))} / 1,000</span>
                       </div>
                       <input
                         type="range"
@@ -326,32 +371,31 @@ export default function PricingCalculator({
                           }))
                         }
                         aria-label={`${label} top-up credits`}
-                        className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full"
+                        className="credit-slider mt-4 h-1.5 w-full cursor-pointer rounded-full"
                         style={{
-                          background: `linear-gradient(to right, #0526D9 0%, #0526D9 ${pct}%, #dde1ec ${pct}%, #dde1ec 100%)`,
+                          background: `linear-gradient(to right, #136cfc 0%, #136cfc ${pct}%, #dde1e7 ${pct}%, #dde1e7 100%)`,
                         }}
                       />
-                      <div className="mt-1 text-[11px] text-faint">≈ {money(bucketPrice(1000, b))} / 1,000</div>
                     </div>
                   );
                 })}
               </div>
 
-              <div className="mt-6 flex items-baseline justify-between border-t border-mist-line pt-4">
-                <span className="text-[13px] font-medium text-body">
-                  {topupItems.length > 0 ? `${num(totalCredits(topupItems))} credits · one-time` : "Pick at least one bucket"}
-                </span>
-                <span className="font-display text-[26px] font-light text-ink">{topupTotal}</span>
+              <div className="flex items-end justify-between gap-4 border-t border-black/10 pt-5">
+                <div>
+                  <p className="text-[12.5px] text-muted">One-time total</p>
+                  <p className="mt-0.5 text-[14px] font-medium text-ink">
+                    {topupItems.length > 0 ? `${num(totalCredits(topupItems))} credits` : "Pick at least one bucket"}
+                  </p>
+                </div>
+                <span className="font-display text-[34px] [font-weight:400] leading-none tracking-[-0.025em] text-ink">{topupTotal}</span>
               </div>
               {topupItems.length > 0 ? (
-                <a
-                  href={checkoutHref({ kind: "topup", items: topupItems })}
-                  className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-accent py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-accent-ink"
-                >
+                <PillButton href={checkoutHref({ kind: "topup", items: topupItems })} variant="primary" icon={false} className="mt-5 w-full">
                   Buy these credits for {topupTotal}
-                </a>
+                </PillButton>
               ) : (
-                <span className="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center rounded-full bg-line-strong py-3.5 text-[15px] font-medium text-white">
+                <span className="mt-5 inline-flex h-11 w-full cursor-not-allowed items-center justify-center rounded-[9px] bg-[#cfd3da] text-[15px] font-medium text-white">
                   Buy credits
                 </span>
               )}
@@ -363,15 +407,19 @@ export default function PricingCalculator({
   );
 }
 
+/** The small blue tick used in the table cells and the top-up checklist. */
+function CheckBadge({ className = "" }: { className?: string }) {
+  return (
+    <span className={`inline-flex h-5 w-5 items-center justify-center rounded-[6px] bg-accent-soft ${className}`}>
+      <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5 text-accent">
+        <path d="M5 12.5l4 4 10-10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
 function CellView({ cell }: { cell: Cell }) {
-  if (cell.kind === "check")
-    return (
-      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft">
-        <svg viewBox="0 0 24 24" fill="none" className="h-3.5 w-3.5 text-accent">
-          <path d="M5 12.5l4 4 10-10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    );
+  if (cell.kind === "check") return <CheckBadge />;
   if (cell.kind === "dash") return <span className="text-faint">–</span>;
   return <span className="text-[13px] font-medium text-ink">{cell.value}</span>;
 }

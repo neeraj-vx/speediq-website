@@ -1,9 +1,9 @@
-import { CTA, FAQ, FeatureGrid, PageHero } from "@/components/site/blocks";
+import { FAQ, FeatureGrid, PageHero } from "@/components/site/blocks";
 import { Section, SectionHeader } from "@/components/site/primitives";
 import { pageMeta } from "@/lib/landing/seo";
 
 export const metadata = pageMeta(
-  "About",
+  "About SpeedIQ: one home for every conversation",
   "The story behind SpeedIQ: why we are building one calm home for every customer conversation, what we value, and how to reach the team.",
   "/about",
 );
@@ -37,9 +37,9 @@ export default function AboutPage() {
       />
 
       <Section>
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <SectionHeader eyebrow="Our mission" title="Every channel, one record, no surprises." size="sm" />
+            <SectionHeader eyebrow="Our mission" title="Every channel, one record, no surprises." size="sm" align="left" />
           </div>
           <div className="space-y-5 text-[16px] leading-[1.7] text-body lg:col-span-7">
             <p>
@@ -59,7 +59,6 @@ export default function AboutPage() {
       </Section>
 
       <FAQ items={faq} title="A little more about us." />
-      <CTA title="Come say hello." body="We're always glad to meet people who care about customer experience. Tell us what you're building." />
     </main>
   );
 }

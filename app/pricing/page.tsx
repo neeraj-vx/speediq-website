@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/landing/seo";
+import { ChannelIcon } from "@/components/channels/channel-icon";
 import { FAQ, PageHero } from "@/components/site/blocks";
-import { Eyebrow } from "@/components/site/primitives";
 import PricingCalculator, { type CreditTypeOption } from "@/components/landing/PricingCalculator";
 import { formatMoney } from "@/lib/pricing/config";
 import { countryName } from "@/lib/pricing/country-credits";
@@ -13,9 +13,22 @@ function creditCell(credits: number | null, creditCents: number): string {
   return `${credits} credit${credits === 1 ? "" : "s"} · ${formatMoney(usd, "usd", { minFractionDigits: 3, maxFractionDigits: 3 })}`;
 }
 
+/** The credits and the price, on one line on wide screens and stacked on phones so three columns fit. */
+function CreditCell({ text }: { text: string }) {
+  const [credits, usd] = text.split(" · ");
+  if (!usd) return <>{text}</>;
+  return (
+    <>
+      <span className="block sm:inline">{credits}</span>
+      <span className="hidden sm:inline"> · </span>
+      <span className="block text-[12.5px] font-normal text-muted sm:inline sm:text-[15px] sm:font-semibold sm:text-ink">{usd}</span>
+    </>
+  );
+}
+
 export const metadata = pageMeta(
-  "Pricing",
-  "Fixed monthly plans with separate credit buckets and no per-seat fees. Credits fund SMS, voice, email, and AI; WhatsApp and social DMs do not use SpeedIQ credits.",
+  "Pricing: fixed plans, no per-seat fees",
+  "Fixed monthly plans with separate credit buckets and no per-seat fees. Credits fund SMS, voice, email and AI; WhatsApp and social DMs use no SpeedIQ credits.",
   "/pricing",
 );
 
@@ -73,7 +86,6 @@ export default function PricingPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Pricing"
         title="A plan that's perfect for you."
         lede="A fixed monthly plan unlocks your channels and features and includes a pool of credits. No lock-in, cancel anytime, and no per-seat charges; plan member limits apply. All prices are in US dollars."
         primary={null}
@@ -86,10 +98,9 @@ export default function PricingPage() {
       {/* Credit costs */}
       <div className="w-full pb-16 sm:pb-24">
         <div className="mx-auto w-full max-w-site px-5 sm:px-8">
-          <div className="flex w-full flex-col overflow-hidden rounded-[28px] bg-mist-2 sm:rounded-[34px]">
-            <div className="border-b border-mist-line px-6 py-12 sm:px-8 lg:p-14">
-              <Eyebrow>How credits work</Eyebrow>
-              <h2 className="mt-5 max-w-xl font-display text-[32px] font-light leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">
+          <div className="flex w-full flex-col overflow-hidden rounded-[20px] bg-[#eef0f3]">
+            <div className="border-b border-black/10 px-6 py-12 sm:px-8 lg:p-14">
+              <h2 className="max-w-xl font-display text-[32px] [font-weight:400] leading-[1.1] tracking-[-0.02em] text-ink sm:text-[40px]">
                 One bucket per channel.
               </h2>
               <p className="mt-4 max-w-[560px] text-[14px] leading-[1.7] text-muted">
@@ -103,19 +114,21 @@ export default function PricingPage() {
             {/* Per-country SMS/Voice consumption */}
             <div className="px-6 py-10 sm:px-8 lg:p-12">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[440px] border-collapse text-left">
+                <table className="w-full border-collapse text-left sm:min-w-[440px]">
                   <thead>
-                    <tr className="border-b border-mist-line">
-                      <th className="pb-3 pr-4 text-[12px] font-semibold uppercase tracking-wide text-muted">
+                    <tr className="border-b border-black/10">
+                      <th className="pb-3 pr-2 text-[12px] font-semibold uppercase tracking-wide text-muted sm:pr-4">
                         Country
                       </th>
-                      <th className="px-4 pb-3 text-[12px] font-semibold uppercase tracking-wide text-muted">
+                      <th className="px-2 pb-3 text-[12px] font-semibold uppercase tracking-wide text-muted sm:px-4">
+                        <ChannelIcon channel="sms" className="mr-1.5 inline-block size-4 align-[-3px]" />
                         SMS{" "}
                         <span className="font-normal normal-case tracking-normal text-faint">
                           (per segment)
                         </span>
                       </th>
-                      <th className="pl-4 pb-3 text-[12px] font-semibold uppercase tracking-wide text-muted">
+                      <th className="pb-3 pl-2 text-[12px] font-semibold uppercase tracking-wide text-muted sm:pl-4">
+                        <ChannelIcon channel="voice" className="mr-1.5 inline-block size-4 align-[-3px]" />
                         Voice{" "}
                         <span className="font-normal normal-case tracking-normal text-faint">
                           (per minute)
@@ -125,13 +138,13 @@ export default function PricingPage() {
                   </thead>
                   <tbody>
                     {countryRates.map((r) => (
-                      <tr key={r.country} className="border-b border-mist-line last:border-b-0">
-                        <td className="py-3.5 pr-4 text-[14px] font-medium text-ink">{countryName(r.country)}</td>
-                        <td className="px-4 py-3.5 text-[15px] font-semibold tracking-tight text-ink">
-                          {creditCell(r.sms, smsCents)}
+                      <tr key={r.country} className="border-b border-black/10 last:border-b-0">
+                        <td className="py-3.5 pr-2 text-[14px] font-medium text-ink sm:pr-4">{countryName(r.country)}</td>
+                        <td className="px-2 py-3.5 text-[14px] font-semibold leading-snug tracking-tight text-ink sm:px-4 sm:text-[15px]">
+                          <CreditCell text={creditCell(r.sms, smsCents)} />
                         </td>
-                        <td className="py-3.5 pl-4 text-[15px] font-semibold tracking-tight text-ink">
-                          {creditCell(r.voice, voiceCents)}
+                        <td className="py-3.5 pl-2 text-[14px] font-semibold leading-snug tracking-tight text-ink sm:pl-4 sm:text-[15px]">
+                          <CreditCell text={creditCell(r.voice, voiceCents)} />
                         </td>
                       </tr>
                     ))}
@@ -146,19 +159,22 @@ export default function PricingPage() {
             </div>
 
             {/* Flat-rate channels (Email, AI) + non-credit social note */}
-            <div className="grid grid-cols-1 border-t border-mist-line sm:grid-cols-3">
+            <div className="grid grid-cols-1 border-t border-black/10 sm:grid-cols-3">
               <div className="px-6 py-8 sm:px-8 lg:p-12">
-                <div className="text-[13px] text-muted">Email</div>
-                <div className="mt-1 font-display text-[28px] font-light tracking-[-0.02em] text-ink">
+                <div className="flex items-center gap-2 text-[13px] text-muted">
+                  <ChannelIcon channel="email" className="size-4" />
+                  Email
+                </div>
+                <div className="mt-1 font-display text-[28px] [font-weight:400] tracking-[-0.02em] text-ink">
                   {emailCredits} credit{emailCredits === 1 ? "" : "s"}
                 </div>
                 <p className="mt-2 max-w-sm text-[13px] leading-[1.7] text-muted">
                   One email credit per email sent, to any inbox worldwide.
                 </p>
               </div>
-              <div className="border-t border-mist-line px-6 py-8 sm:border-l sm:border-t-0 sm:px-8 lg:p-12">
+              <div className="border-t border-black/10 px-6 py-8 sm:border-l sm:border-t-0 sm:px-8 lg:p-12">
                 <div className="text-[13px] text-muted">AI</div>
-                <div className="mt-1 font-display text-[28px] font-light tracking-[-0.02em] text-ink">
+                <div className="mt-1 font-display text-[28px] [font-weight:400] tracking-[-0.02em] text-ink">
                   {aiCredits} credit{aiCredits === 1 ? "" : "s"}
                 </div>
                 <p className="mt-2 max-w-sm text-[13px] leading-[1.7] text-muted">
@@ -166,9 +182,16 @@ export default function PricingPage() {
                   assist. Prospecting &amp; deep research cost 1 AI credit per verified lead.
                 </p>
               </div>
-              <div className="border-t border-mist-line px-6 py-8 sm:border-l sm:border-t-0 sm:px-8 lg:p-12">
-                <div className="text-[13px] text-muted">WhatsApp &amp; social DMs</div>
-                <div className="mt-1 font-display text-[28px] font-light tracking-[-0.02em] text-ink">
+              <div className="border-t border-black/10 px-6 py-8 sm:border-l sm:border-t-0 sm:px-8 lg:p-12">
+                <div className="flex items-center gap-2 text-[13px] text-muted">
+                  <span className="flex items-center gap-1">
+                    <ChannelIcon channel="whatsapp" className="size-4" />
+                    <ChannelIcon channel="instagram" className="size-4" />
+                    <ChannelIcon channel="facebook" className="size-4" />
+                  </span>
+                  WhatsApp &amp; social DMs
+                </div>
+                <div className="mt-1 font-display text-[28px] [font-weight:400] tracking-[-0.02em] text-ink">
                   0 credits
                 </div>
                 <p className="mt-2 max-w-sm text-[13px] leading-[1.7] text-muted">

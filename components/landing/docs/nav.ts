@@ -7,11 +7,15 @@
  * components/landing/docs/articles.tsx under the same slug.
  */
 
+import type { ChannelKey } from "@/components/channels/channel-icon";
+
 export interface DocItem {
   slug: string;
   group: string;
   title: string;
   summary: string;
+  /** Set on the guides that are a channel, so the sidebar and index can show its icon beside the title. */
+  channels?: ChannelKey[];
 }
 
 /** Sidebar / index group order. */
@@ -50,30 +54,35 @@ export const DOC_ITEMS: DocItem[] = [
   {
     slug: "social",
     group: "Channels & inbox",
+    channels: ["instagram", "facebook"],
     title: "Social (Facebook, Instagram)",
     summary: "Capture ad leads, comments, and DMs from Facebook and Instagram, plus Google Ads lead forms — with AI auto-reply.",
   },
   {
     slug: "whatsapp",
     group: "Channels & inbox",
+    channels: ["whatsapp"],
     title: "WhatsApp",
     summary: "Connect WhatsApp Business, manage templates, and chat 1:1 within the 24-hour window.",
   },
   {
     slug: "email",
     group: "Channels & inbox",
+    channels: ["email"],
     title: "Email",
     summary: "Set up sending, manage subscribers and templates, and reply to inbound email in-platform.",
   },
   {
     slug: "sms",
     group: "Channels & inbox",
+    channels: ["sms"],
     title: "SMS",
     summary: "Connect Twilio, manage senders and contacts, chat 1:1, and read SMS analytics.",
   },
   {
     slug: "voice",
     group: "Channels & inbox",
+    channels: ["voice"],
     title: "Voice",
     summary: "Call leads and contacts from the in-app dialer, with logging and recordings.",
   },

@@ -18,7 +18,7 @@ export function DocH2({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <h2
       id={id}
-      className="mt-12 scroll-mt-24 font-display text-[26px] font-light tracking-[-0.02em] text-ink sm:text-[30px]"
+      className="mt-12 scroll-mt-24 font-display text-[26px] [font-weight:400] tracking-[-0.02em] text-ink sm:text-[30px]"
     >
       {children}
     </h2>
@@ -62,7 +62,7 @@ export function DocSteps({ items }: { items: { title: string; body: ReactNode }[
     <ol className="mt-6 flex flex-col gap-4">
       {items.map((s, i) => (
         <li key={i} className="flex gap-4">
-          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-semibold text-white">
+          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accent text-[13px] font-semibold text-white">
             {i + 1}
           </span>
           <div className="min-w-0">
@@ -92,7 +92,7 @@ export function DocCallout({
 }) {
   const s = CALLOUT_STYLES[type] ?? CALLOUT_STYLES.note;
   return (
-    <div className={`mt-6 rounded-[18px] border px-5 py-4 ${s.box}`}>
+    <div className={`mt-6 rounded-[12px] border px-5 py-4 ${s.box}`}>
       {title && <div className={`text-[12px] font-bold uppercase tracking-wide ${s.label}`}>{title}</div>}
       <div className={`text-[14px] leading-[1.7] ${s.text} ${title ? "mt-1" : ""}`}>{children}</div>
     </div>
@@ -101,13 +101,13 @@ export function DocCallout({
 
 export function DocCode({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className="mt-5 overflow-hidden rounded-[18px] bg-[#0b1020]">
+    <div className="mt-5 overflow-hidden rounded-[12px] bg-[#eef0f3]">
       {label && (
-        <div className="border-b border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-white/40">
+        <div className="border-b border-black/10 px-4 py-2 font-mono text-[11px] uppercase tracking-wide text-muted">
           {label}
         </div>
       )}
-      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.7] text-[#e6e9f1]">
+      <pre className="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-[1.7] text-ink">
         <code>{children}</code>
       </pre>
     </div>
@@ -117,13 +117,13 @@ export function DocCode({ children, label }: { children: ReactNode; label?: stri
 /** Inline code. */
 export function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded-md bg-mist px-1.5 py-0.5 font-mono text-[13px] text-ink">{children}</code>
+    <code className="rounded-md bg-[#eef0f3] px-1.5 py-0.5 font-mono text-[13px] text-ink">{children}</code>
   );
 }
 
 export function DocTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-[18px] border border-mist-line">
+    <div className="mt-6 overflow-x-auto rounded-[12px] border border-mist-line">
       <table className="w-full min-w-[520px] border-collapse text-left text-[14px]">
         <thead>
           <tr className="bg-mist-2">

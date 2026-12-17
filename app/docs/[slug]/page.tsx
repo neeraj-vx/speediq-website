@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import type { Metadata } from "next";
 
 import { pageMeta } from "@/lib/landing/seo";
+import { JsonLd, breadcrumbList } from "@/components/site/JsonLd";
 import { DocsShell } from "@/components/landing/docs/DocsShell";
 import { DOC_ITEMS, adjacentDocs, getDocItem } from "@/components/landing/docs/nav";
 import { DOC_BODIES } from "@/components/landing/docs/articles";
@@ -31,24 +33,30 @@ export default async function DocArticlePage({ params }: Ctx) {
   return (
     <DocsShell>
       <article>
-        <p className="text-[14.5px] font-medium text-accent">{item.group}</p>
-        <h1 className="mt-3 font-display text-[40px] font-light leading-[1.08] tracking-[-0.03em] text-ink sm:text-[52px]">
+        <JsonLd
+          data={breadcrumbList([
+            { name: "Home", path: "" },
+            { name: "Documentation", path: "/docs" },
+            { name: item.title, path: `/docs/${slug}` },
+          ])}
+        />
+        <h1 className="font-display text-[40px] [font-weight:400] leading-[1.08] tracking-[-0.03em] text-ink sm:text-[52px]">
           {item.title}
         </h1>
         {body}
 
         <nav className="mt-16 flex flex-col gap-3 border-t border-mist-line pt-8 sm:flex-row sm:justify-between">
           {prev ? (
-            <a href={`/docs/${prev.slug}`} className="text-[14px] font-medium text-body transition-colors hover:text-ink">
+            <Link href={`/docs/${prev.slug}`} className="text-[14px] font-medium text-body transition-colors hover:text-ink">
               ← {prev.title}
-            </a>
+            </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <a href={`/docs/${next.slug}`} className="text-[14px] font-medium text-body transition-colors hover:text-ink">
+            <Link href={`/docs/${next.slug}`} className="text-[14px] font-medium text-body transition-colors hover:text-ink">
               {next.title} →
-            </a>
+            </Link>
           ) : (
             <span />
           )}

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Procedural clouds on a transparent background. The blue sky itself is a CSS
+       gradient (.sky in app/globals.css) so the brand blue can be tuned there. -->
+  <defs>
+    <linearGradient id="gWisp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.03" stop-color="#fff" stop-opacity="0.3"/>
+      <stop offset="0.2" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0.8"/>
+      <stop offset="0.72" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Keeps the streaks off the headline area so white type stays crisp. -->
+    <radialGradient id="gHole" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.82"/>
+      <stop offset="0.6" stop-color="#000" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gPuff" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.4" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.64" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="0.86" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.6" stop-color="#f1f6ff" stop-opacity="0"/>
+      <stop offset="0.86" stop-color="#f1f6ff" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#f6f9ff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="mWisp">
+      <rect width="1600" height="1000" fill="url(#gWisp)"/>
+      <ellipse cx="800" cy="290" rx="620" ry="270" fill="url(#gHole)"/>
+    </mask>
+    <mask id="mPuff"><rect width="1600" height="1000" fill="url(#gPuff)"/></mask>
+
+    <!-- Long horizontal streaks, like high cirrus. -->
+    <filter id="wisp" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0022 0.015" numOctaves="5" seed="4"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.7 -1.3"/>
+    </filter>
+    <!-- Soft cumulus banks along the horizon. -->
+    <filter id="puff" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="1000" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0042 0.0085" numOctaves="6" seed="19"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 4.6 -2.1"/>
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" filter="url(#wisp)" mask="url(#mWisp)" opacity="0.55"/>
+  <rect width="1600" height="1000" filter="url(#puff)" mask="url(#mPuff)" opacity="1"/>
+  <rect width="1600" height="1000" fill="url(#gHaze)"/>
+</svg>
