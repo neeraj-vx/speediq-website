@@ -131,7 +131,7 @@ export function Channels() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Workspace: stacked cards                                             */
+/* Workspace: left/right rows                                             */
 /* ------------------------------------------------------------------ */
 
 export interface WorkspaceItem {
@@ -152,18 +152,16 @@ export interface WorkspaceItem {
 }
 
 function WorkspaceCard({ item, index, total }: { item: WorkspaceItem; index: number; total: number }) {
-  // From the large breakpoint up, each card pins under the header and the next
-  // one slides over it. Below that they simply stack. The card itself is not
-  // wrapped in a reveal: a wrapper would become the sticky element's parent and
-  // end the stacking.
+  // A plain row: words on one side, the screen on the other, flipping each row.
+  const flip = index % 2 === 1;
   return (
-    <article className="grid grid-cols-1 rounded-[16px] bg-white p-2 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_24px_48px_-32px_rgba(11,15,25,0.3)] ring-1 ring-mist-line lg:sticky lg:top-24 lg:grid-cols-[0.82fr_1.18fr]">
-      <div className="flex flex-col px-5 pb-7 pt-6 sm:px-8 sm:pt-8 lg:px-10 lg:pb-10 lg:pt-10">
+    <article className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-16">
+      <div className={`flex flex-col ${flip ? "lg:order-2" : ""}`}>
         <span className="text-[13px] tabular-nums text-muted">
           0{index + 1} / 0{total}
         </span>
-        <h3 className="mt-6 font-display text-[30px] [font-weight:400] leading-[1.1] tracking-[-0.03em] text-ink sm:text-[36px]">{item.title}</h3>
-        <p className="mt-4 max-w-[28rem] text-[15.5px] leading-[1.7] text-body">{item.body}</p>
+        <h3 className="mt-4 font-display text-[30px] [font-weight:400] leading-[1.1] tracking-[-0.03em] text-ink sm:text-[36px]">{item.title}</h3>
+        <p className="mt-4 max-w-[30rem] text-[15.5px] leading-[1.7] text-body">{item.body}</p>
         <ul className="mt-6 flex flex-wrap gap-2">
           {item.chips.map((chip) => {
             const c = typeof chip === "string" ? { label: chip, channels: [] as ChannelKey[] } : chip;
@@ -177,7 +175,7 @@ function WorkspaceCard({ item, index, total }: { item: WorkspaceItem; index: num
             );
           })}
         </ul>
-        <div className="mt-8 lg:mt-auto lg:pt-10">
+        <div className="mt-8">
           <TextLink href={item.cta.href}>{item.cta.label}</TextLink>
         </div>
       </div>
@@ -190,7 +188,7 @@ function WorkspaceCard({ item, index, total }: { item: WorkspaceItem; index: num
         chrome
         photo={item.photo}
         windowStyle={item.windowStyle}
-        className="min-h-[300px] rounded-[10px] sm:min-h-[400px] lg:min-h-[470px]"
+        className={`min-h-[300px] rounded-[14px] sm:min-h-[400px] lg:min-h-[440px] ${flip ? "lg:order-1" : ""}`}
       />
     </article>
   );
@@ -200,7 +198,7 @@ export function Workspace({ items }: { items: WorkspaceItem[] }) {
   return (
     <Section>
       <SectionTitle title="One workspace, from first message to" chip="signed deal." />
-      <div className="mt-12 space-y-5 sm:mt-16">
+      <div className="mt-12 space-y-16 sm:mt-16 lg:space-y-24">
         {items.map((item, i) => (
           <WorkspaceCard key={item.title} item={item} index={i} total={items.length} />
         ))}
